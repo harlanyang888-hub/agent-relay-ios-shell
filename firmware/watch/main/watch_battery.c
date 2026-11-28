@@ -41,6 +41,14 @@ static void battery_task(void *arg) {
         i2c_device_config_t device={.dev_addr_length=I2C_ADDR_BIT_LEN_7,.device_address=0x34,.scl_speed_hz=100000};
         rc=i2c_master_bus_add_device(bus,&device,&pmic);
     }
+    // One startup-only, read-only audit; never modify rails or charger here.
+    uint8_t audit_id=0,dc[7]={0},ldo[11]={0};
+    if(rc==ESP_OK && read_reg(0x03,&audit_id,1) && audit_id==0x4a &&
+       read_reg(0x80,dc,sizeof(dc)) && read_reg(0x90,ldo,sizeof(ldo))) {
+        ESP_LOGI("relay-power","audit dc80=%02x pwm81=%02x dc82_86=%02x,%02x,%02x,%02x,%02x ldo90=%02x ldo91=%02x ldo92_9a=%02x,%02x,%02x,%02x,%02x,%02x,%02x,%02x,%02x",
+            dc[0],dc[1],dc[2],dc[3],dc[4],dc[5],dc[6],ldo[0],ldo[1],
+            ldo[2],ldo[3],ldo[4],ldo[5],ldo[6],ldo[7],ldo[8],ldo[9],ldo[10]);
+    } else ESP_LOGW("relay-power","read-only rail audit unavailable");
     // Read-only telemetry: never copy example charger/rail configuration.
     int64_t last_sample=0;
     for(;;) {
