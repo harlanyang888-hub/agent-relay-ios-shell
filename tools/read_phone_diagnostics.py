@@ -13,6 +13,7 @@ parser.add_argument('--host', default='100.98.27.76')
 parser.add_argument('--user', default='root')
 parser.add_argument('--key', type=Path, default=Path.home() / '.ssh/id_ed25519')
 parser.add_argument('--lines', type=int, default=100)
+parser.add_argument('--archive', type=Path, help='Preserve the complete received report locally before displaying filtered lines')
 args = parser.parse_args()
 remote = '''
 import json
@@ -40,6 +41,15 @@ try:
     if not item:
         print('No native iOS report received yet. Install the reporting build and open the logged-in app once.')
     else:
+        if args.archive:
+            args.archive.mkdir(parents=True, exist_ok=True)
+            report_id = str(item.get('reportId', ''))
+            if not report_id or any(c not in '0123456789abcdefABCDEF-' for c in report_id):
+                raise SystemExit('Invalid report identity for archive')
+            target = args.archive / (report_id + '.json')
+            if not target.exists():
+                with target.open('x', encoding='utf-8') as output:
+                    json.dump(item, output, ensure_ascii=False, indent=2)
         report = item['report']
         print(json.dumps({k: item[k] for k in ('reportId', 'receivedAt')}, ensure_ascii=False))
         print(json.dumps({k: report[k] for k in ('buildVersion', 'generatedAt', 'runtime')}, ensure_ascii=False))

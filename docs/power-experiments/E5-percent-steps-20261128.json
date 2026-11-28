@@ -1,0 +1,19 @@
+{
+  "runId": "9F42CCDA-E53D-47EE-9142-8742B7FB7F13",
+  "sourceReportId": "895e8c65-45b9-461d-953d-43e533253e05",
+  "method": "First observed elapsed seconds at each percentage, not exact electrochemical threshold times",
+  "firstObservedElapsedSeconds": {
+    "100": 0, "99": 60, "98": 240, "97": 420, "96": 660,
+    "95": 840, "94": 1118, "93": 1298, "92": 1538,
+    "91": 1778, "90": 2018
+  },
+  "stepDurationsSeconds": [60, 180, 180, 240, 180, 278, 180, 240, 240, 240],
+  "refreshFlagBeginsByElapsedSeconds": 1118,
+  "e4AvailableTail": {
+    "first91At": "2026-11-28T13:48:17Z",
+    "first90At": "2026-11-28T13:52:17Z",
+    "stepSeconds": 240
+  },
+  "interpretation": "Both observed 91-to-90 steps take four minutes. This does not establish equality over other steps or disprove a DFS effect. Full E4 minute data is required for 99-to-90 or full per-step comparison.",
+  "dataGap": "Only summary and tail evidence were archived for E4; remote directory currently retains 50 reports and no longer contains E4. Request existing phone-local battery JSONL, rather than invent values or require an immediate rerun."
+}
