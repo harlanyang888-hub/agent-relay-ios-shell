@@ -24,6 +24,10 @@ jobs:
           idf.py set-target esp32s3
           idf.py build
           grep '^CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=80$' sdkconfig
+          grep '^CONFIG_BT_CTRL_MODEM_SLEEP=y$' sdkconfig
+          grep '^CONFIG_BT_CTRL_SLEEP_MODE_EFF=1$' sdkconfig
+          grep '^CONFIG_BT_CTRL_SLEEP_CLOCK_EFF=1$' sdkconfig
+          grep '^# CONFIG_PM_ENABLE is not set$' sdkconfig
       - uses: actions/upload-artifact@v4
         with:
           name: agent-relay-watch-development
