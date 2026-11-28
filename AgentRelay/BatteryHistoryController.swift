@@ -14,6 +14,8 @@ final class BatteryHistoryController: UIViewController {
     private let chart = BatteryHistoryChart()
     private let summary = UILabel()
     private let selection = UILabel()
+    private let experimentSummary = UILabel()
+    private let experimentButton = UIButton(type: .system)
     private var points: [BatteryHistoryPoint] = []
     private var loadGeneration = 0
     private let device = WatchBatteryStore.shared.deviceID?.uuidString
@@ -41,7 +43,13 @@ final class BatteryHistoryController: UIViewController {
             label.textColor = .secondaryLabel
         }
         summary.textColor = .label
-        let stack = UIStackView(arrangedSubviews: [range, summary, chart, selection, legend, note])
+        experimentSummary.numberOfLines = 0
+        experimentSummary.font = .preferredFont(forTextStyle: .subheadline)
+        experimentSummary.adjustsFontForContentSizeCategory = true
+        experimentSummary.textColor = .label
+        experimentButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+        experimentButton.addTarget(self, action: #selector(toggleExperiment), for: .touchUpInside)
+        let stack = UIStackView(arrangedSubviews: [experimentSummary, experimentButton, range, summary, chart, selection, legend, note])
         stack.axis = .vertical; stack.spacing = 20
         let scroll = UIScrollView(); scroll.translatesAutoresizingMaskIntoConstraints = false
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -62,6 +70,79 @@ final class BatteryHistoryController: UIViewController {
             self?.selection.text = "\(format.string(from: point.date)) · \(point.percent)% · \(point.charging ? "充电中" : point.usb ? "USB 已连接" : "电池供电")"
         }
         loadHistory()
+        NotificationCenter.default.addObserver(self, selector: #selector(renderExperiment), name: WatchBatteryExperiment.changed, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(renderExperiment), name: WatchBatteryStore.changed, object: nil)
+        renderExperiment()
+    }
+
+    deinit { NotificationCenter.default.removeObserver(self) }
+
+    private func durationText(_ seconds: TimeInterval) -> String {
+        let minutes = max(0, Int(seconds / 60))
+        return minutes >= 60 ? "\(minutes / 60)小时\(minutes % 60)分" : "\(minutes)分钟"
+    }
+    @objc private func renderExperiment() {
+        let experiment = WatchBatteryExperiment.shared
+        experimentButton.setTitle(experiment.current?.active == true ? "停止测试" : "开始 10% 测试", for: .normal)
+        experimentButton.isEnabled = experiment.current?.active == true ||
+            (WatchBatteryStore.shared.connected && WatchBatteryStore.shared.sample?.percent != nil && experiment.storageError == nil)
+        guard let run = experiment.current else {
+            experimentSummary.text = experiment.storageError ?? "10% 放电测试 · 未开始"
+            return
+        }
+        var lines = ["\(run.label) · \(run.firmware)"]
+        switch run.status {
+        case "armed": lines.append("等待拔线后的新电量读数")
+        case "running":
+            lines.append("\(run.startPercent ?? 0)% → \(run.endPercent ?? 0)% · 目标 \((run.startPercent ?? 10) - 10)%")
+            if let start = run.startedAt, let last = run.lastAt {
+                lines.append("已记录 \(durationText(last.timeIntervalSince(start))) · \(run.samples) 条")
+                if Date().timeIntervalSince(last) > 150 { lines.append("电量数据已过期，等待新采样") }
+            }
+        case "completed":
+            lines.append("\(run.startPercent ?? 0)% → \(run.endPercent ?? 0)% · \(durationText(run.duration ?? 0))")
+            if let previous = run.previousAt, let end = run.endedAt {
+                lines.append("终点采样间隔 \(Int(end.timeIntervalSince(previous)))秒")
+            }
+            if run.qualified {
+                lines.append("采样完整 · 链路待验证")
+                if let comparison = experiment.comparison(for: run) {
+                    lines.append("对比 \(comparison.baseline.label)：\(String(format: "%+.1f", comparison.extraSeconds / 60))分钟 / \(String(format: "%+.1f", comparison.gain))%")
+                }
+            }
+        case "cancelled": lines.append("测试已停止")
+        default: lines.append("测试已中断")
+        }
+        if !run.issues.isEmpty { lines.append("需复测：" + run.issues.joined(separator: "；")) }
+        if let error = experiment.storageError { lines.append(error) }
+        experimentSummary.text = lines.joined(separator: "\n")
+    }
+    @objc private func toggleExperiment() {
+        let experiment = WatchBatteryExperiment.shared
+        if experiment.current?.active == true {
+            let alert = UIAlertController(title: "停止本次测试？", message: nil, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "继续测试", style: .cancel))
+            alert.addAction(UIAlertAction(title: "停止", style: .destructive) { _ in experiment.cancel() })
+            present(alert, animated: true); return
+        }
+        guard let id = WatchBatteryStore.shared.deviceID, WatchBatteryStore.shared.connected else { return }
+        let alert = UIAlertController(title: "10% 放电测试", message: "充满后拔线，首条新电量读数开始计时。", preferredStyle: .alert)
+        alert.addTextField { field in field.placeholder = "测试名称"; field.text = experiment.runs.isEmpty ? "基线 B0" : "实验 E\(experiment.runs.count)" }
+        alert.addTextField { field in field.placeholder = "手表固件版本/提交"; if experiment.runs.isEmpty { field.text = "4cfc235" } }
+        alert.addTextField { field in field.placeholder = "场景/固定操作方案"; field.text = "连接待机" }
+        alert.addAction(UIAlertAction(title: "取消", style: .cancel))
+        alert.addAction(UIAlertAction(title: "开始", style: .default) { [weak self] _ in
+            let label = alert.textFields?[0].text ?? ""
+            let firmware = alert.textFields?[1].text ?? ""
+            let scenario = alert.textFields?[2].text ?? ""
+            if !experiment.start(label: label, firmware: firmware, device: id, scenario: scenario,
+                                 afterUptime: WatchBatteryStore.shared.sample?.watchUptime) {
+                let error = UIAlertController(title: "无法开始测试", message: experiment.storageError ?? "请填写测试名称和固件版本，确认没有其他测试正在进行。", preferredStyle: .alert)
+                error.addAction(UIAlertAction(title: "知道了", style: .default))
+                self?.present(error, animated: true)
+            }
+        })
+        present(alert, animated: true)
     }
 
     @objc private func loadHistory() {
@@ -113,8 +194,10 @@ final class BatteryHistoryController: UIViewController {
         } else { summary.text = nil }
     }
     @objc private func export() {
-        guard let url = WatchBatteryStore.shared.historyURL, FileManager.default.fileExists(atPath: url.path) else { return }
-        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        let files = [WatchBatteryStore.shared.historyURL, WatchBatteryExperiment.shared.fileURL]
+            .compactMap { $0 }.filter { FileManager.default.fileExists(atPath: $0.path) }
+        guard !files.isEmpty else { return }
+        let controller = UIActivityViewController(activityItems: files, applicationActivities: nil)
         controller.popoverPresentationController?.barButtonItem = navigationItem.rightBarButtonItems?.first
         present(controller, animated: true)
     }

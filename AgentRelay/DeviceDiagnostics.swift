@@ -133,6 +133,7 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private var selected: CBPeripheral?
     private var notificationsReady = false
     private var authenticatedIdentity = false
+    private var connectionRetry: DispatchWorkItem?
     private var connectionFailures = 0
     private var manuallyDisconnected = false
     private var lastValueLog: [String: (String, TimeInterval)] = [:]
@@ -191,6 +192,7 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func reconnectAuthorizedButton(_ id: UUID) {
         guard authorizedButtonIDs.contains(id) else { return }
         manuallyDisconnected = false
+        connectionRetry?.cancel()
         connectionFailures = 0
         if let previous = selected, previous.identifier != id {
             central?.cancelPeripheralConnection(previous)
@@ -251,21 +253,6 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         NotificationCenter.default.addObserver(self, selector: #selector(stopScan),
             name: UIApplication.didEnterBackgroundNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(recoverConnectionAfterWake),
-            name: UIApplication.didBecomeActiveNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(recoverConnectionAfterWake),
-            name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
-    }
-
-    @objc private func recoverConnectionAfterWake() {
-        guard BLERecoveryLab.enabled, !manuallyDisconnected, testDisconnectUntil == nil else { return }
-        DeviceDiagnostics.shared.log("BLE 恢复检查：\(connectionDescription)")
-        ensureCentral()
-        if BLERecoveryLab.usesASK, #available(iOS 18.0, *), let binding = accessoryBinding as? RecoveryAccessoryBinding {
-            binding.restore()
-        }
-        restoreSavedButton()
-        onChange?()
     }
 
     func scan() {
@@ -309,11 +296,8 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private func restoreSavedButton() {
         guard !manuallyDisconnected, central?.state == .poweredOn, testDisconnectUntil == nil else { return }
         if let selected = selected {
-            selected.delegate = self
-            if selected.state == .connected && (!notificationsReady || !authenticatedIdentity) { selected.discoverServices([buttonService]) }
-            else if selected.state == .disconnected {
-                central.connect(selected, options: connectionOptions)
-            }
+            if selected.state == .connected && !notificationsReady { selected.discoverServices([buttonService]) }
+            else if selected.state == .disconnected { central.connect(selected, options: connectionOptions) }
             return
         }
         guard let saved = UserDefaults.standard.string(forKey: BLERecoveryLab.bindingKey), let id = UUID(uuidString: saved),
@@ -466,6 +450,7 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         notificationsReady = false
         lastValueLog.removeAll()
         if let previous = selected, previous.identifier != peripheral.identifier {
+            connectionRetry?.cancel()
             connectionFailures = 0
             central.cancelPeripheralConnection(previous)
         }
@@ -477,6 +462,7 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     func disconnect() {
         manuallyDisconnected = true
+        connectionRetry?.cancel()
         connectionFailures = 0
         testReconnect?.cancel()
         testDisconnectUntil = nil
@@ -492,16 +478,7 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        if central.state != .poweredOn {
-            notificationsReady = false
-            authenticatedIdentity = false
-            eventCharacteristic = nil
-            ackCharacteristic = nil
-            batteryCharacteristic = nil
-            ackWrites.removeAll()
-            writingAck = false
-            if let id = selected?.identifier { WatchBatteryStore.shared.disconnected(id) }
-        }
+        if central.state != .poweredOn, let id = selected?.identifier { WatchBatteryStore.shared.disconnected(id) }
         DeviceDiagnostics.shared.log("BLE state=\(central.state.rawValue)")
         if central.state == .poweredOn { restoreSavedButton() }
         if central.state == .poweredOn, scanningRequested { scan() }
@@ -547,6 +524,7 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         batteryCharacteristic = nil
         WatchBatteryStore.shared.attach(peripheral.identifier)
         authenticatedIdentity = false
+        connectionRetry?.cancel()
         connectionFailures = 0
         DeviceDiagnostics.shared.log("BLE 已连接 \(peripheral.name ?? "未命名")")
         peripheral.discoverServices(nil)
@@ -555,15 +533,23 @@ final class BLEProbe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
         DeviceDiagnostics.shared.log("BLE 连接失败 \(String(describing: error))")
         guard BLERecoveryLab.enabled, peripheral.identifier == selected?.identifier,
-              !manuallyDisconnected, central.state == .poweredOn, testDisconnectUntil == nil else { return }
-        connectionFailures = min(connectionFailures + 1, 1_000)
-        let delay = WatchConnectionRecovery.retryDelay(failures: connectionFailures)
+              central.state == .poweredOn, testDisconnectUntil == nil else { return }
+        connectionRetry?.cancel()
+        connectionFailures += 1
+        guard connectionFailures <= 3 else {
+            DeviceDiagnostics.shared.log("LAB 自动重试已达3次；保留当前绑定，等待恢复事件")
+            return
+        }
+        let delay = Double(connectionFailures * 2)
         DeviceDiagnostics.shared.log("LAB 连接重试 id=\(peripheral.identifier) attempt=\(connectionFailures) delay=\(delay)")
-        // Submit to CoreBluetooth now. An app timer scheduled 60 seconds later
-        // may never execute while suspended, leaving no pending system request.
-        var options = connectionOptions ?? [:]
-        options[CBConnectPeripheralOptionStartDelayKey] = NSNumber(value: delay)
-        central.connect(peripheral, options: options)
+        let retry = DispatchWorkItem { [weak self] in
+            guard let self = self, self.selected?.identifier == peripheral.identifier,
+                  self.central?.state == .poweredOn, peripheral.state == .disconnected,
+                  self.testDisconnectUntil == nil else { return }
+            self.central.connect(peripheral, options: self.connectionOptions)
+        }
+        connectionRetry = retry
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: retry)
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {

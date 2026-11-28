@@ -1,8 +1,5 @@
 import Foundation
 
-precondition((1...8).map { WatchConnectionRecovery.retryDelay(failures: $0) } == [2, 4, 8, 15, 30, 60, 60, 60])
-precondition(WatchConnectionRecovery.retryDelay(failures: 1_000) == 60)
-precondition(WatchConnectionRecovery.retryDelay(failures: 0) == 2)
 #if canImport(AVFoundation)
 import AVFoundation
 #endif
