@@ -1,0 +1,174 @@
+{
+  "sourceSha256": "5084d2932cde407c58903a26f735dd3dcc4acabe1f73247d79cd9a66de86df3b",
+  "sourceRows": 534,
+  "runs": {
+    "E4": {
+      "id": "6DE9A1B7-0D92-42BE-BF81-65F5E7E9E9EF",
+      "rawSampleCount": 44,
+      "uniqueWatchUptimeCount": 42,
+      "maxGapSeconds": 61,
+      "device": "1293622B-D737-64D8-E8CC-2BFBA4B79E8A",
+      "firstObserved": {
+        "100": {
+          "at": "2026-11-28T13:11:56Z",
+          "millivolts": 4125,
+          "elapsedSeconds": 0
+        },
+        "99": {
+          "at": "2026-11-28T13:13:56Z",
+          "millivolts": 4116,
+          "elapsedSeconds": 120
+        },
+        "98": {
+          "at": "2026-11-28T13:18:56Z",
+          "millivolts": 4100,
+          "elapsedSeconds": 420
+        },
+        "97": {
+          "at": "2026-11-28T13:23:56Z",
+          "millivolts": 4083,
+          "elapsedSeconds": 720
+        },
+        "96": {
+          "at": "2026-11-28T13:27:56Z",
+          "millivolts": 4073,
+          "elapsedSeconds": 960
+        },
+        "95": {
+          "at": "2026-11-28T13:32:55Z",
+          "millivolts": 4056,
+          "elapsedSeconds": 1259
+        },
+        "94": {
+          "at": "2026-11-28T13:36:55Z",
+          "millivolts": 4048,
+          "elapsedSeconds": 1499
+        },
+        "93": {
+          "at": "2026-11-28T13:40:55Z",
+          "millivolts": 4038,
+          "elapsedSeconds": 1739
+        },
+        "92": {
+          "at": "2026-11-28T13:44:55Z",
+          "millivolts": 4022,
+          "elapsedSeconds": 1979
+        },
+        "91": {
+          "at": "2026-11-28T13:48:17Z",
+          "millivolts": 4013,
+          "elapsedSeconds": 2181
+        },
+        "90": {
+          "at": "2026-11-28T13:52:17Z",
+          "millivolts": 4007,
+          "elapsedSeconds": 2421
+        }
+      },
+      "stepsSeconds": {
+        "100->99": 120,
+        "99->98": 300,
+        "98->97": 300,
+        "97->96": 240,
+        "96->95": 299,
+        "95->94": 240,
+        "94->93": 240,
+        "93->92": 240,
+        "92->91": 202,
+        "91->90": 240
+      },
+      "windowsSeconds": {
+        "100->90": 2421,
+        "99->90": 2301,
+        "98->90": 2001,
+        "95->90": 1162,
+        "92->90": 442,
+        "91->90": 240
+      }
+    },
+    "E5": {
+      "id": "9F42CCDA-E53D-47EE-9142-8742B7FB7F13",
+      "rawSampleCount": 36,
+      "uniqueWatchUptimeCount": 35,
+      "maxGapSeconds": 60,
+      "device": "1293622B-D737-64D8-E8CC-2BFBA4B79E8A",
+      "firstObserved": {
+        "100": {
+          "at": "2026-11-28T14:40:01Z",
+          "millivolts": 4087,
+          "elapsedSeconds": 0
+        },
+        "99": {
+          "at": "2026-11-28T14:41:01Z",
+          "millivolts": 4085,
+          "elapsedSeconds": 60
+        },
+        "98": {
+          "at": "2026-11-28T14:44:01Z",
+          "millivolts": 4081,
+          "elapsedSeconds": 240
+        },
+        "97": {
+          "at": "2026-11-28T14:47:01Z",
+          "millivolts": 4070,
+          "elapsedSeconds": 420
+        },
+        "96": {
+          "at": "2026-11-28T14:51:01Z",
+          "millivolts": 4062,
+          "elapsedSeconds": 660
+        },
+        "95": {
+          "at": "2026-11-28T14:54:01Z",
+          "millivolts": 4054,
+          "elapsedSeconds": 840
+        },
+        "94": {
+          "at": "2026-11-28T14:58:39Z",
+          "millivolts": 4041,
+          "elapsedSeconds": 1118
+        },
+        "93": {
+          "at": "2026-11-28T15:01:39Z",
+          "millivolts": 4035,
+          "elapsedSeconds": 1298
+        },
+        "92": {
+          "at": "2026-11-28T15:05:39Z",
+          "millivolts": 4027,
+          "elapsedSeconds": 1538
+        },
+        "91": {
+          "at": "2026-11-28T15:09:39Z",
+          "millivolts": 4018,
+          "elapsedSeconds": 1778
+        },
+        "90": {
+          "at": "2026-11-28T15:13:39Z",
+          "millivolts": 4008,
+          "elapsedSeconds": 2018
+        }
+      },
+      "stepsSeconds": {
+        "100->99": 60,
+        "99->98": 180,
+        "98->97": 180,
+        "97->96": 240,
+        "96->95": 180,
+        "95->94": 278,
+        "94->93": 180,
+        "93->92": 240,
+        "92->91": 240,
+        "91->90": 240
+      },
+      "windowsSeconds": {
+        "100->90": 2018,
+        "99->90": 1958,
+        "98->90": 1778,
+        "95->90": 1178,
+        "92->90": 480,
+        "91->90": 240
+      }
+    }
+  }
+}
