@@ -29,15 +29,14 @@ static bool write_reg(uint8_t reg,uint8_t value) {
     uint8_t data[2]={reg,value};
     return i2c_master_transmit(pmic,data,sizeof(data),20)==ESP_OK;
 }
-static bool disable_unused_audio_rail(void) {
-    // Waveshare V1.0: ALDO1=A3V3 audio; ALDO3 powers the motor.
-    // Only clear ALDO1's enable bit; preserve all other outputs and voltages.
+static bool restore_audio_rail(void) {
+    // E3 is withdrawn: explicitly restore ALDO1, retaining other rail bits.
     uint8_t id=0,before=0,after=0;
     if(!read_reg(0x03,&id,1) || id!=0x4a || !read_reg(0x90,&before,1)) return false;
-    if(!(before&1)) {ESP_LOGI("relay-power","E3 ALDO1 audio already off reg90=%02x",before);return true;}
-    uint8_t target=before&0xfe;
+    if(before&1) {ESP_LOGI("relay-power","ALDO1 audio already restored reg90=%02x",before);return true;}
+    uint8_t target=before|1;
     if(write_reg(0x90,target) && read_reg(0x90,&after,1) && after==target) {
-        ESP_LOGI("relay-power","E3 ALDO1 audio off reg90=%02x->%02x; other rail bits retained",before,after);
+        ESP_LOGI("relay-power","ALDO1 audio restored reg90=%02x->%02x; other rail bits retained",before,after);
         return true;
     }
     // A failed/uncertain write must not block BLE or audio commands.
@@ -69,8 +68,13 @@ static void battery_task(void *arg) {
             dc[0],dc[1],dc[2],dc[3],dc[4],dc[5],dc[6],ldo[0],ldo[1],
             ldo[2],ldo[3],ldo[4],ldo[5],ldo[6],ldo[7],ldo[8],ldo[9],ldo[10]);
     } else ESP_LOGW("relay-power","read-only rail audit unavailable");
-    if(rc==ESP_OK && !disable_unused_audio_rail()) ESP_LOGW("relay-power","E3 audio rail change not confirmed");
-    // Battery telemetry remains read-only; E3 above does not change charging.
+    bool rail_restored=false;
+    if(rc==ESP_OK) for(unsigned attempt=0;attempt<3 && !rail_restored;attempt++) {
+        if(attempt) {i2c_master_bus_reset(bus);vTaskDelay(pdMS_TO_TICKS(50));}
+        rail_restored=restore_audio_rail();
+    }
+    if(!rail_restored) ESP_LOGW("relay-power","ALDO1 restoration not confirmed");
+    // Battery telemetry remains read-only; restoration does not change charging.
     int64_t last_sample=0;
     for(;;) {
         portENTER_CRITICAL(&lock);

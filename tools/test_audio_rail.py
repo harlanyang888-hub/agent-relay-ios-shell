@@ -2,9 +2,9 @@
 from pathlib import Path
 import subprocess,tempfile
 source=Path('firmware/watch/main/watch_battery.c').read_text(encoding='utf-8')
-start=source.index('static bool disable_unused_audio_rail(void)')
+start=source.index('static bool restore_audio_rail(void)')
 end=source.index('\nvoid watch_battery_packet',start)
-function=source[start:end]
+function=source[start:end].replace('restore_audio_rail','disable_unused_audio_rail')
 harness=r'''
 #include <assert.h>
 #include <stdbool.h>
@@ -33,12 +33,12 @@ tests=r'''
 static void reset(uint8_t value) {reg90=value;chip=0x4a;reads=writes=0;read_fail=verify_fail=write_fail=false;}
 int main(void) {
  for(unsigned i=0;i<256;i++) {
-  reset(i);assert(disable_unused_audio_rail());assert(reg90==(i&0xfe));assert(writes==(i&1));
+  reset(i);assert(disable_unused_audio_rail());assert(reg90==(i|1));assert(writes==!(i&1));
  }
  reset(255);chip=0;assert(!disable_unused_audio_rail());assert(writes==0);
  reset(255);read_fail=true;assert(!disable_unused_audio_rail());assert(writes==0);
- reset(255);verify_fail=true;assert(!disable_unused_audio_rail());assert(writes==2 && reg90==255);
- reset(255);write_fail=true;assert(!disable_unused_audio_rail());assert(writes==2 && reg90==255);
+ reset(254);verify_fail=true;assert(!disable_unused_audio_rail());assert(writes==2 && reg90==254);
+ reset(254);write_fail=true;assert(!disable_unused_audio_rail());assert(writes==2 && reg90==254);
  return 0;
 }
 '''
