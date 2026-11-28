@@ -1,0 +1,1 @@
+run_id,check_id,scenario,attempts,confirmed_actions,missed_actions,duplicate_actions,capture_latency_median_ms,capture_latency_p95_ms,reconnect_seconds,recordings_preserved,result,notes

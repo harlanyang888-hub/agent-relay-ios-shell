@@ -1,0 +1,1 @@
+run_id,variant,control_run_id,firmware_commit,firmware_sha256,idf_version,sdkconfig_sha256,ios_build,sole_change,scenario,start_at,end_at,start_percent,end_percent,start_mv,end_mv,usb_connected,temperature_c,distance_m,valid_sample_fraction,measured_hours,average_ma,consumed_mah,consumed_mwh,measurement_method,estimate_only,relative_life_gain_percent,status,notes
