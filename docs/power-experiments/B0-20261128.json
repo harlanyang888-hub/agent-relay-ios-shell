@@ -1,0 +1,27 @@
+{
+  "runId": "E7E7E990-4483-4DA4-B388-ED4ED9C1F293",
+  "sourceReportId": "f5fdc0d7-f646-4a96-babe-1c6bf5ff22f6",
+  "phoneBuild": "1.0.52 (55)",
+  "firmwareDeclared": "4cfc235",
+  "scenario": "后台刷视频，期间有录音和电量刷新操作",
+  "samples": [
+    {"at": "2026-11-28T08:18:58Z", "percent": 100, "elapsedSeconds": 0},
+    {"at": "2026-11-28T08:25:30Z", "percent": 100, "elapsedSeconds": 392},
+    {"at": "2026-11-28T08:43:24Z", "percent": 93, "elapsedSeconds": 1466},
+    {"at": "2026-11-28T08:44:41Z", "percent": 93, "elapsedSeconds": 1543},
+    {"at": "2026-11-28T08:44:43Z", "percent": 93, "elapsedSeconds": 1545},
+    {"at": "2026-11-28T08:45:50Z", "percent": 93, "elapsedSeconds": 1612},
+    {"at": "2026-11-28T08:50:20Z", "percent": 91, "elapsedSeconds": 1882},
+    {"at": "2026-11-28T08:54:38Z", "percent": 89, "elapsedSeconds": 2140}
+  ],
+  "observedDurationSeconds": 2140,
+  "observedDropPercentagePoints": 11,
+  "reportedMaxGapSeconds": 1073,
+  "timestampMaxGapSeconds": 1074,
+  "tenPointThresholdObservationBracketSeconds": [1882, 2140],
+  "thresholdBracketAssumption": "Assumes battery percentage did not rise unobserved between the two last samples; no interpolated crossing time is assigned.",
+  "qualifiedForAutomaticComparison": false,
+  "issues": ["测试期间手动刷新电量", "采样缺口超过150秒", "跨过10%阈值，不能作为精确同区间对照"],
+  "assessment": "粗略参考：100%到89%观察耗时35分40秒。不是已验证的10%分钟采样基线，不外推整电池续航。",
+  "nextStep": "保持手机/固件不变，先确认电量通知与手机记录的连续性；前台固定场景补测10%，随后再开展单因素优化。"
+}

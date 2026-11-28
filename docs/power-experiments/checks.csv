@@ -1,1 +1,2 @@
 run_id,check_id,scenario,attempts,confirmed_actions,missed_actions,duplicate_actions,capture_latency_median_ms,capture_latency_p95_ms,reconnect_seconds,recordings_preserved,result,notes
+E7E7E990-4483-4DA4-B388-ED4ED9C1F293,observed_start_end_upload,08:19:34 start; 08:19:41 end and server receipt,1,1,,,,,,,partial_only,Observed capture and successful server receipt; not a full lifecycle acceptance test
