@@ -1,7 +1,7 @@
 import Foundation
 
 // Keep submitting a connection request after transient failures. CoreBluetooth
-// owns waiting for the accessory; timers only retry explicit failure callbacks.
+// owns both the start delay and waiting for the accessory, even if the app sleeps.
 enum WatchConnectionRecovery {
     static func retryDelay(failures: Int) -> Double {
         let delays: [Double] = [2, 4, 8, 15, 30, 60]
