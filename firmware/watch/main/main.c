@@ -60,7 +60,10 @@ static void reset_conflicting_pair(struct ble_npl_event *event) {
 static int access_value(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg) {
     (void)attr;
     struct ble_gap_conn_desc desc;
-    if(ble_gap_conn_find(conn,&desc)!=0 || !desc.sec_state.encrypted) return BLE_ATT_ERR_INSUFFICIENT_ENC;
+    // chr_updated() reads the local value with NONE before sending to the
+    // already-encrypted subscribed peer. It is not an unauthenticated client.
+    bool local_battery_read=conn==BLE_HS_CONN_HANDLE_NONE && arg==(void*)4 && ctxt->op==BLE_GATT_ACCESS_OP_READ_CHR;
+    if(!local_battery_read && (ble_gap_conn_find(conn,&desc)!=0 || !desc.sec_state.encrypted)) return BLE_ATT_ERR_INSUFFICIENT_ENC;
     if(arg==(void*)1 && ctxt->op==BLE_GATT_ACCESS_OP_READ_CHR) {
         uint8_t copy[20];unsigned length;
         portENTER_CRITICAL(&packet_lock);length=readable_length;memcpy(copy,readable_packet,length);portEXIT_CRITICAL(&packet_lock);
