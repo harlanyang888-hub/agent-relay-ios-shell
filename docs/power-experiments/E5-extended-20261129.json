@@ -1,0 +1,593 @@
+{
+  "sourceSha256": "5e0a770180661c216310199b49e617c9d49d7824221a994bde20da2338485f74",
+  "sourceRows": 906,
+  "experimentId": "676212F0-81C9-4EF9-8635-26E96179F0A7",
+  "firmwareAttribution": "E5 4953b1d per last physical flash; file version is phone version, not firmware attestation",
+  "bootTimeInferredFromUptime": "2026-11-28T14:12:32+00:00",
+  "first": {
+    "at": "2026-11-28T15:40:41Z",
+    "batteryPresent": true,
+    "charging": false,
+    "device": "1293622B-D737-64D8-E8CC-2BFBA4B79E8A",
+    "experimentId": "676212F0-81C9-4EF9-8635-26E96179F0A7",
+    "millivolts": 4084,
+    "percent": 100,
+    "usb": false,
+    "valid": true,
+    "version": "1.0.52",
+    "watchUptime": 5289
+  },
+  "last": {
+    "at": "2026-11-28T21:22:40Z",
+    "batteryPresent": true,
+    "charging": false,
+    "device": "1293622B-D737-64D8-E8CC-2BFBA4B79E8A",
+    "millivolts": 3545,
+    "percent": 12,
+    "usb": false,
+    "valid": true,
+    "version": "1.0.52",
+    "watchUptime": 25808
+  },
+  "observedDurationSeconds": 20519,
+  "maxSampleGapSeconds": 61,
+  "maxWallUptimeDifferenceSeconds": 1,
+  "rawSessionSamples": 344,
+  "uniqueUptimeSamples": 343,
+  "windowsSeconds": {
+    "100->90": 1919,
+    "95->90": 1139,
+    "90->80": 2280,
+    "80->70": 2280,
+    "70->60": 2280,
+    "60->50": 1980,
+    "50->40": 1440,
+    "40->30": 1200,
+    "30->20": 1500,
+    "20->12": 5400,
+    "100->12": 20279
+  },
+  "firstObserved": {
+    "100": {
+      "at": "2026-11-28T15:40:41Z",
+      "percent": 100,
+      "millivolts": 4084,
+      "watchUptime": 5289
+    },
+    "99": {
+      "at": "2026-11-28T15:41:41Z",
+      "percent": 99,
+      "millivolts": 4083,
+      "watchUptime": 5349
+    },
+    "98": {
+      "at": "2026-11-28T15:44:41Z",
+      "percent": 98,
+      "millivolts": 4070,
+      "watchUptime": 5529
+    },
+    "97": {
+      "at": "2026-11-28T15:47:41Z",
+      "percent": 97,
+      "millivolts": 4067,
+      "watchUptime": 5709
+    },
+    "96": {
+      "at": "2026-11-28T15:50:41Z",
+      "percent": 96,
+      "millivolts": 4052,
+      "watchUptime": 5889
+    },
+    "95": {
+      "at": "2026-11-28T15:53:41Z",
+      "percent": 95,
+      "millivolts": 4046,
+      "watchUptime": 6069
+    },
+    "94": {
+      "at": "2026-11-28T15:57:41Z",
+      "percent": 94,
+      "millivolts": 4044,
+      "watchUptime": 6309
+    },
+    "93": {
+      "at": "2026-11-28T16:01:40Z",
+      "percent": 93,
+      "millivolts": 4031,
+      "watchUptime": 6548
+    },
+    "92": {
+      "at": "2026-11-28T16:04:40Z",
+      "percent": 92,
+      "millivolts": 4026,
+      "watchUptime": 6728
+    },
+    "91": {
+      "at": "2026-11-28T16:08:40Z",
+      "percent": 91,
+      "millivolts": 4015,
+      "watchUptime": 6968
+    },
+    "90": {
+      "at": "2026-11-28T16:12:40Z",
+      "percent": 90,
+      "millivolts": 4007,
+      "watchUptime": 7208
+    },
+    "89": {
+      "at": "2026-11-28T16:15:40Z",
+      "percent": 89,
+      "millivolts": 3994,
+      "watchUptime": 7388
+    },
+    "88": {
+      "at": "2026-11-28T16:19:40Z",
+      "percent": 88,
+      "millivolts": 3990,
+      "watchUptime": 7628
+    },
+    "87": {
+      "at": "2026-11-28T16:23:40Z",
+      "percent": 87,
+      "millivolts": 3981,
+      "watchUptime": 7868
+    },
+    "86": {
+      "at": "2026-11-28T16:26:40Z",
+      "percent": 86,
+      "millivolts": 3966,
+      "watchUptime": 8048
+    },
+    "85": {
+      "at": "2026-11-28T16:30:40Z",
+      "percent": 85,
+      "millivolts": 3962,
+      "watchUptime": 8288
+    },
+    "84": {
+      "at": "2026-11-28T16:34:40Z",
+      "percent": 84,
+      "millivolts": 3957,
+      "watchUptime": 8528
+    },
+    "83": {
+      "at": "2026-11-28T16:38:40Z",
+      "percent": 83,
+      "millivolts": 3949,
+      "watchUptime": 8768
+    },
+    "82": {
+      "at": "2026-11-28T16:42:40Z",
+      "percent": 82,
+      "millivolts": 3934,
+      "watchUptime": 9008
+    },
+    "81": {
+      "at": "2026-11-28T16:46:40Z",
+      "percent": 81,
+      "millivolts": 3925,
+      "watchUptime": 9248
+    },
+    "80": {
+      "at": "2026-11-28T16:50:40Z",
+      "percent": 80,
+      "millivolts": 3915,
+      "watchUptime": 9488
+    },
+    "79": {
+      "at": "2026-11-28T16:54:40Z",
+      "percent": 79,
+      "millivolts": 3907,
+      "watchUptime": 9728
+    },
+    "78": {
+      "at": "2026-11-28T16:58:40Z",
+      "percent": 78,
+      "millivolts": 3899,
+      "watchUptime": 9968
+    },
+    "77": {
+      "at": "2026-11-28T17:02:40Z",
+      "percent": 77,
+      "millivolts": 3900,
+      "watchUptime": 10208
+    },
+    "76": {
+      "at": "2026-11-28T17:06:40Z",
+      "percent": 76,
+      "millivolts": 3889,
+      "watchUptime": 10448
+    },
+    "75": {
+      "at": "2026-11-28T17:09:40Z",
+      "percent": 75,
+      "millivolts": 3885,
+      "watchUptime": 10628
+    },
+    "74": {
+      "at": "2026-11-28T17:13:40Z",
+      "percent": 74,
+      "millivolts": 3875,
+      "watchUptime": 10868
+    },
+    "73": {
+      "at": "2026-11-28T17:17:40Z",
+      "percent": 73,
+      "millivolts": 3870,
+      "watchUptime": 11108
+    },
+    "72": {
+      "at": "2026-11-28T17:21:40Z",
+      "percent": 72,
+      "millivolts": 3861,
+      "watchUptime": 11348
+    },
+    "71": {
+      "at": "2026-11-28T17:24:40Z",
+      "percent": 71,
+      "millivolts": 3855,
+      "watchUptime": 11528
+    },
+    "70": {
+      "at": "2026-11-28T17:28:40Z",
+      "percent": 70,
+      "millivolts": 3847,
+      "watchUptime": 11768
+    },
+    "69": {
+      "at": "2026-11-28T17:31:40Z",
+      "percent": 69,
+      "millivolts": 3839,
+      "watchUptime": 11948
+    },
+    "68": {
+      "at": "2026-11-28T17:35:40Z",
+      "percent": 68,
+      "millivolts": 3832,
+      "watchUptime": 12188
+    },
+    "67": {
+      "at": "2026-11-28T17:39:40Z",
+      "percent": 67,
+      "millivolts": 3822,
+      "watchUptime": 12428
+    },
+    "66": {
+      "at": "2026-11-28T17:43:40Z",
+      "percent": 66,
+      "millivolts": 3814,
+      "watchUptime": 12668
+    },
+    "65": {
+      "at": "2026-11-28T17:46:40Z",
+      "percent": 65,
+      "millivolts": 3814,
+      "watchUptime": 12848
+    },
+    "64": {
+      "at": "2026-11-28T17:50:40Z",
+      "percent": 64,
+      "millivolts": 3806,
+      "watchUptime": 13088
+    },
+    "63": {
+      "at": "2026-11-28T17:54:40Z",
+      "percent": 63,
+      "millivolts": 3799,
+      "watchUptime": 13328
+    },
+    "62": {
+      "at": "2026-11-28T17:58:40Z",
+      "percent": 62,
+      "millivolts": 3786,
+      "watchUptime": 13568
+    },
+    "61": {
+      "at": "2026-11-28T18:02:40Z",
+      "percent": 61,
+      "millivolts": 3785,
+      "watchUptime": 13808
+    },
+    "60": {
+      "at": "2026-11-28T18:06:40Z",
+      "percent": 60,
+      "millivolts": 3778,
+      "watchUptime": 14048
+    },
+    "59": {
+      "at": "2026-11-28T18:10:40Z",
+      "percent": 59,
+      "millivolts": 3769,
+      "watchUptime": 14288
+    },
+    "58": {
+      "at": "2026-11-28T18:14:40Z",
+      "percent": 58,
+      "millivolts": 3756,
+      "watchUptime": 14528
+    },
+    "57": {
+      "at": "2026-11-28T18:17:40Z",
+      "percent": 57,
+      "millivolts": 3759,
+      "watchUptime": 14708
+    },
+    "56": {
+      "at": "2026-11-28T18:21:40Z",
+      "percent": 56,
+      "millivolts": 3751,
+      "watchUptime": 14948
+    },
+    "55": {
+      "at": "2026-11-28T18:24:40Z",
+      "percent": 55,
+      "millivolts": 3747,
+      "watchUptime": 15128
+    },
+    "54": {
+      "at": "2026-11-28T18:27:40Z",
+      "percent": 54,
+      "millivolts": 3742,
+      "watchUptime": 15308
+    },
+    "53": {
+      "at": "2026-11-28T18:31:40Z",
+      "percent": 53,
+      "millivolts": 3731,
+      "watchUptime": 15548
+    },
+    "52": {
+      "at": "2026-11-28T18:34:40Z",
+      "percent": 52,
+      "millivolts": 3731,
+      "watchUptime": 15728
+    },
+    "51": {
+      "at": "2026-11-28T18:36:40Z",
+      "percent": 51,
+      "millivolts": 3730,
+      "watchUptime": 15848
+    },
+    "50": {
+      "at": "2026-11-28T18:39:40Z",
+      "percent": 50,
+      "millivolts": 3724,
+      "watchUptime": 16028
+    },
+    "49": {
+      "at": "2026-11-28T18:42:40Z",
+      "percent": 49,
+      "millivolts": 3721,
+      "watchUptime": 16208
+    },
+    "48": {
+      "at": "2026-11-28T18:45:40Z",
+      "percent": 48,
+      "millivolts": 3716,
+      "watchUptime": 16388
+    },
+    "47": {
+      "at": "2026-11-28T18:48:40Z",
+      "percent": 47,
+      "millivolts": 3706,
+      "watchUptime": 16568
+    },
+    "46": {
+      "at": "2026-11-28T18:50:40Z",
+      "percent": 46,
+      "millivolts": 3701,
+      "watchUptime": 16688
+    },
+    "45": {
+      "at": "2026-11-28T18:53:40Z",
+      "percent": 45,
+      "millivolts": 3697,
+      "watchUptime": 16868
+    },
+    "44": {
+      "at": "2026-11-28T18:55:40Z",
+      "percent": 44,
+      "millivolts": 3702,
+      "watchUptime": 16988
+    },
+    "43": {
+      "at": "2026-11-28T18:57:40Z",
+      "percent": 43,
+      "millivolts": 3691,
+      "watchUptime": 17108
+    },
+    "42": {
+      "at": "2026-11-28T18:59:40Z",
+      "percent": 42,
+      "millivolts": 3697,
+      "watchUptime": 17228
+    },
+    "41": {
+      "at": "2026-11-28T19:01:40Z",
+      "percent": 41,
+      "millivolts": 3688,
+      "watchUptime": 17348
+    },
+    "40": {
+      "at": "2026-11-28T19:03:40Z",
+      "percent": 40,
+      "millivolts": 3690,
+      "watchUptime": 17468
+    },
+    "39": {
+      "at": "2026-11-28T19:06:40Z",
+      "percent": 39,
+      "millivolts": 3682,
+      "watchUptime": 17648
+    },
+    "38": {
+      "at": "2026-11-28T19:07:40Z",
+      "percent": 38,
+      "millivolts": 3681,
+      "watchUptime": 17708
+    },
+    "37": {
+      "at": "2026-11-28T19:09:40Z",
+      "percent": 37,
+      "millivolts": 3675,
+      "watchUptime": 17828
+    },
+    "36": {
+      "at": "2026-11-28T19:11:40Z",
+      "percent": 36,
+      "millivolts": 3679,
+      "watchUptime": 17948
+    },
+    "35": {
+      "at": "2026-11-28T19:13:40Z",
+      "percent": 35,
+      "millivolts": 3678,
+      "watchUptime": 18068
+    },
+    "34": {
+      "at": "2026-11-28T19:15:40Z",
+      "percent": 34,
+      "millivolts": 3675,
+      "watchUptime": 18188
+    },
+    "33": {
+      "at": "2026-11-28T19:17:40Z",
+      "percent": 33,
+      "millivolts": 3669,
+      "watchUptime": 18308
+    },
+    "32": {
+      "at": "2026-11-28T19:19:40Z",
+      "percent": 32,
+      "millivolts": 3668,
+      "watchUptime": 18428
+    },
+    "31": {
+      "at": "2026-11-28T19:21:40Z",
+      "percent": 31,
+      "millivolts": 3667,
+      "watchUptime": 18548
+    },
+    "30": {
+      "at": "2026-11-28T19:23:40Z",
+      "percent": 30,
+      "millivolts": 3666,
+      "watchUptime": 18668
+    },
+    "29": {
+      "at": "2026-11-28T19:24:40Z",
+      "percent": 29,
+      "millivolts": 3657,
+      "watchUptime": 18728
+    },
+    "28": {
+      "at": "2026-11-28T19:26:40Z",
+      "percent": 28,
+      "millivolts": 3661,
+      "watchUptime": 18848
+    },
+    "27": {
+      "at": "2026-11-28T19:29:40Z",
+      "percent": 27,
+      "millivolts": 3653,
+      "watchUptime": 19028
+    },
+    "26": {
+      "at": "2026-11-28T19:31:40Z",
+      "percent": 26,
+      "millivolts": 3649,
+      "watchUptime": 19148
+    },
+    "25": {
+      "at": "2026-11-28T19:33:40Z",
+      "percent": 25,
+      "millivolts": 3635,
+      "watchUptime": 19268
+    },
+    "24": {
+      "at": "2026-11-28T19:35:40Z",
+      "percent": 24,
+      "millivolts": 3643,
+      "watchUptime": 19388
+    },
+    "23": {
+      "at": "2026-11-28T19:38:40Z",
+      "percent": 23,
+      "millivolts": 3648,
+      "watchUptime": 19568
+    },
+    "22": {
+      "at": "2026-11-28T19:41:40Z",
+      "percent": 22,
+      "millivolts": 3645,
+      "watchUptime": 19748
+    },
+    "21": {
+      "at": "2026-11-28T19:44:40Z",
+      "percent": 21,
+      "millivolts": 3643,
+      "watchUptime": 19928
+    },
+    "20": {
+      "at": "2026-11-28T19:48:40Z",
+      "percent": 20,
+      "millivolts": 3629,
+      "watchUptime": 20168
+    },
+    "19": {
+      "at": "2026-11-28T19:53:40Z",
+      "percent": 19,
+      "millivolts": 3631,
+      "watchUptime": 20468
+    },
+    "18": {
+      "at": "2026-11-28T19:59:40Z",
+      "percent": 18,
+      "millivolts": 3628,
+      "watchUptime": 20828
+    },
+    "17": {
+      "at": "2026-11-28T20:08:39Z",
+      "percent": 17,
+      "millivolts": 3620,
+      "watchUptime": 21368
+    },
+    "16": {
+      "at": "2026-11-28T20:20:40Z",
+      "percent": 16,
+      "millivolts": 3598,
+      "watchUptime": 22088
+    },
+    "15": {
+      "at": "2026-11-28T20:34:40Z",
+      "percent": 15,
+      "millivolts": 3595,
+      "watchUptime": 22928
+    },
+    "14": {
+      "at": "2026-11-28T20:49:40Z",
+      "percent": 14,
+      "millivolts": 3583,
+      "watchUptime": 23828
+    },
+    "13": {
+      "at": "2026-11-28T21:04:40Z",
+      "percent": 13,
+      "millivolts": 3566,
+      "watchUptime": 24728
+    },
+    "12": {
+      "at": "2026-11-28T21:18:40Z",
+      "percent": 12,
+      "millivolts": 3551,
+      "watchUptime": 25568
+    }
+  },
+  "limitations": [
+    "No E4 reflash performed in this session after E5; source-only rollback is distinct.",
+    "Percentages are observed PMIC estimates; unequal interval times do not prove unequal firmware current or battery degradation.",
+    "100-to-90 experiment completes once; subsequent untagged history belongs to extended observation, not an ongoing experiment.",
+    "No E4 long-discharge counterpart; no total-life or isolated DFS gain conclusion.",
+    "After last valid battery sample, missing data does not establish poweroff time or cause."
+  ]
+}
