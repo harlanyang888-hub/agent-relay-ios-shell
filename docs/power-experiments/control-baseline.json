@@ -1,0 +1,14 @@
+{
+  "baselineCommit": "13b851e24fb211744c41f0b2eb441f9f0ec209ae",
+  "phoneBehavior": "1.0.52 (53)",
+  "sha256LF": {
+    "AgentRelay/AppDelegate.swift": "68a6a5603db3de82aff220b8e4d63fa4d3a144a37dd53b99e1d7eabfd3d0a60f",
+    "AgentRelay/BLERecoveryLab.swift": "751738721b136e46dbf958b2842bd616f3fbb1bd56caedc2252327ecbf8fb230",
+    "AgentRelay/DeviceDiagnostics.swift": "c9f1210084b6115c1e740b1e3ae2c038385626f2f79837a86657cec5d8afa5ec",
+    "AgentRelay/VoiceConversationProbe.swift": "0866f946e4d256a8fb338d403063b518d316feefa4fc9978502dfeed42f72694",
+    "AgentRelay/WearableService.swift": "38d0c7ca7fc77cf704146b96d8c6afe70520d74e1e2472432ec482ec7c2cb871",
+    "AgentRelay/WatchVoiceSession.swift": "7923ede473016bf2a789473053166469e440310ab138483dca56a183b660c127",
+    "AgentRelay/WatchWire.swift": "2c8f3e413d5e66122677d1123a4c753040c033584227c811dac82bd6a4a31250",
+    "AgentRelay/WebViewController.swift": "52293579acd99d3d92cf473e3608cfadd62c0bfd9c562d2a8dc64b8c3d32e692"
+  }
+}
