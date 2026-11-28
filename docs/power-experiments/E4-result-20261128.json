@@ -1,0 +1,29 @@
+{
+  "runId": "6DE9A1B7-0D92-42BE-BF81-65F5E7E9E9EF",
+  "label": "实验 E4",
+  "firmware": "a789fbf",
+  "phoneVersion": "1.0.52 (55)",
+  "reportId": "1e8447b2-9a5a-4741-8957-b3486180bd9a",
+  "startedAt": "2026-11-28T13:11:56Z",
+  "first90PercentAt": "2026-11-28T13:52:17Z",
+  "startPercent": 100,
+  "endPercent": 90,
+  "elapsedSecondsReported": 2421,
+  "sampleCount": 42,
+  "maxGapSecondsReported": 61,
+  "issues": ["测试期间手动刷新电量"],
+  "qualifiedForAutomaticComparison": false,
+  "baselineB1Seconds": 1799,
+  "descriptiveDifferenceFromB1Seconds": 622,
+  "descriptiveDurationChangeFromB1Percent": 34.575,
+  "e2ReferenceSeconds": 2058,
+  "descriptiveDifferenceFromE2Seconds": 363,
+  "descriptiveDurationChangeFromE2Percent": 17.638,
+  "decision": "Positive trend only; flagged refresh and one trial per firmware prevent a confirmed isolated gain claim.",
+  "notes": [
+    "Later readings below 90 percent do not extend completed test duration.",
+    "Do not infer full battery life from the top 10-percent window.",
+    "Next candidate: DFS only, maintaining controller modem sleep, keeping automatic light sleep disabled and no PMIC writes. Verify driver locks and actual clock transitions first.",
+    "Event-driven waiting and automatic light sleep remain separate later experiments; do not promise a doubling."
+  ]
+}
