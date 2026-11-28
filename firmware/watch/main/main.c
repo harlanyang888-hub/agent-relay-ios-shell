@@ -252,10 +252,7 @@ void app_main(void) {
                 if(event.kind==SUBSCRIBED) {if(!link.subscribed) watch_disconnected(&state);else sync_at=0;}
                 if(event.kind==PHONE_STATE && link.secure && link.subscribed) {
                     int result=watch_accept(&state,event.data,20,now);
-                    // E1: keep diagnostic content available at debug level;
-                    // rejected/error replies remain visible in normal logs.
-                    esp_log_level_t reply_level=(result==2 || event.data[18]!=0) ? ESP_LOG_WARN : ESP_LOG_DEBUG;
-                    ESP_LOG_LEVEL_LOCAL(reply_level,TAG,"phone reply result=%u accepted=%d seq=%u capture=%u error=%u pending=%d",
+                    ESP_LOGI(TAG,"phone reply result=%u accepted=%d seq=%u capture=%u error=%u pending=%d",
                         event.data[3],result,(unsigned)(event.data[4]|event.data[5]<<8),event.data[16],event.data[18],state.pending);
                     if(result==1) {
                         unsigned count=state.capture==WATCH_PAUSED ? 2 : 1;

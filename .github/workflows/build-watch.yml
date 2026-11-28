@@ -23,6 +23,7 @@ jobs:
           . /opt/esp/idf/export.sh
           idf.py set-target esp32s3
           idf.py build
+          grep '^CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=80$' sdkconfig
       - uses: actions/upload-artifact@v4
         with:
           name: agent-relay-watch-development
@@ -31,3 +32,4 @@ jobs:
             firmware/watch/build/bootloader/bootloader.bin
             firmware/watch/build/partition_table/partition-table.bin
             firmware/watch/build/flasher_args.json
+            firmware/watch/sdkconfig
