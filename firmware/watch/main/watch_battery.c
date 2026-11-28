@@ -25,25 +25,6 @@ bool watch_battery_request(uint16_t token) {
 static bool read_reg(uint8_t reg,uint8_t *out,size_t n) {
     return i2c_master_transmit_receive(pmic,&reg,1,out,n,20)==ESP_OK;
 }
-static bool write_reg(uint8_t reg,uint8_t value) {
-    uint8_t data[2]={reg,value};
-    return i2c_master_transmit(pmic,data,sizeof(data),20)==ESP_OK;
-}
-static bool restore_audio_rail(void) {
-    // E3 is withdrawn: explicitly restore ALDO1, retaining other rail bits.
-    uint8_t id=0,before=0,after=0;
-    if(!read_reg(0x03,&id,1) || id!=0x4a || !read_reg(0x90,&before,1)) return false;
-    if(before&1) {ESP_LOGI("relay-power","ALDO1 audio already restored reg90=%02x",before);return true;}
-    uint8_t target=before|1;
-    if(write_reg(0x90,target) && read_reg(0x90,&after,1) && after==target) {
-        ESP_LOGI("relay-power","ALDO1 audio restored reg90=%02x->%02x; other rail bits retained",before,after);
-        return true;
-    }
-    // A failed/uncertain write must not block BLE or audio commands.
-    bool restored=write_reg(0x90,before) && read_reg(0x90,&after,1) && after==before;
-    ESP_LOGW("relay-power","E3 verification failed; restore=%d reg90=%02x",restored,after);
-    return false;
-}
 void watch_battery_packet(uint8_t out[12]) {
     portENTER_CRITICAL(&lock);memcpy(out,cached,12);portEXIT_CRITICAL(&lock);
 }
@@ -60,21 +41,7 @@ static void battery_task(void *arg) {
         i2c_device_config_t device={.dev_addr_length=I2C_ADDR_BIT_LEN_7,.device_address=0x34,.scl_speed_hz=100000};
         rc=i2c_master_bus_add_device(bus,&device,&pmic);
     }
-    // One startup-only, read-only audit; never modify rails or charger here.
-    uint8_t audit_id=0,dc[7]={0},ldo[11]={0};
-    if(rc==ESP_OK && read_reg(0x03,&audit_id,1) && audit_id==0x4a &&
-       read_reg(0x80,dc,sizeof(dc)) && read_reg(0x90,ldo,sizeof(ldo))) {
-        ESP_LOGI("relay-power","audit dc80=%02x pwm81=%02x dc82_86=%02x,%02x,%02x,%02x,%02x ldo90=%02x ldo91=%02x ldo92_9a=%02x,%02x,%02x,%02x,%02x,%02x,%02x,%02x,%02x",
-            dc[0],dc[1],dc[2],dc[3],dc[4],dc[5],dc[6],ldo[0],ldo[1],
-            ldo[2],ldo[3],ldo[4],ldo[5],ldo[6],ldo[7],ldo[8],ldo[9],ldo[10]);
-    } else ESP_LOGW("relay-power","read-only rail audit unavailable");
-    bool rail_restored=false;
-    if(rc==ESP_OK) for(unsigned attempt=0;attempt<3 && !rail_restored;attempt++) {
-        if(attempt) {i2c_master_bus_reset(bus);vTaskDelay(pdMS_TO_TICKS(50));}
-        rail_restored=restore_audio_rail();
-    }
-    if(!rail_restored) ESP_LOGW("relay-power","ALDO1 restoration not confirmed");
-    // Battery telemetry remains read-only; restoration does not change charging.
+    // Read-only telemetry: never copy example charger/rail configuration.
     int64_t last_sample=0;
     for(;;) {
         portENTER_CRITICAL(&lock);
