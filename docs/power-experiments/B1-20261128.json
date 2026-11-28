@@ -1,0 +1,27 @@
+{
+  "runId": "997E412D-22F1-4897-9AF0-743BC06331BC",
+  "label": "基线 B1",
+  "phoneVersion": "1.0.52 (55)",
+  "firmware": "920dfce",
+  "powerOptimizationApplied": false,
+  "reportId": "6a57dd40-feba-4a6a-876f-064fb16c936a",
+  "reportReceivedAt": "2026-11-28T10:19:40.810Z",
+  "startedAt": "2026-11-28T09:46:44Z",
+  "first90PercentAt": "2026-11-28T10:16:43Z",
+  "startPercent": 100,
+  "endPercent": 90,
+  "elapsedSecondsReported": 1799,
+  "sampleCount": 31,
+  "maxGapSecondsReported": 60,
+  "issues": [],
+  "status": "completed",
+  "previousSample": {"at": "2026-11-28T10:15:43Z", "percent": 91},
+  "endVoltageV": 3.97,
+  "notes": [
+    "Duration is first observed 90 percent minus baseline start; threshold resolution approximately one minute.",
+    "No telemetry gaps or experiment issues reported. Foreground event follows completion at 10:19:04 UTC.",
+    "Qualifies as measurement baseline, not proof of full battery life or all recording recovery scenarios.",
+    "Manual battery refresh entries at 10:19:32 UTC occur after completion and do not contaminate this completed run.",
+    "B0 had missing samples and overshot to 89 percent; do not calculate optimization gains against B0."
+  ]
+}
