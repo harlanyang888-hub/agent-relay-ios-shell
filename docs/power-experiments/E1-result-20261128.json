@@ -1,0 +1,27 @@
+{
+  "runId": "494888F5-791F-4B3B-8500-F586702C97F6",
+  "label": "E1 测试",
+  "firmware": "162ad0a",
+  "phoneVersion": "1.0.52 (55)",
+  "reportId": "141b5491-1a92-4fd5-8d5b-4bdab9f74ca2",
+  "reportReceivedAt": "2026-11-28T11:19:10.845Z",
+  "startedAt": "2026-11-28T10:47:09Z",
+  "first90PercentAt": "2026-11-28T11:17:08Z",
+  "startPercent": 100,
+  "endPercent": 90,
+  "elapsedSecondsReported": 1799,
+  "sampleCount": 31,
+  "maxGapSecondsReported": 60,
+  "issues": [],
+  "status": "completed",
+  "baseline": "B1-20261128.json",
+  "baselineSeconds": 1799,
+  "observedDifferenceSeconds": 0,
+  "observedDurationChangePercent": 0,
+  "decision": "No measurable improvement in this trial; do not retain E1 as a demonstrated power optimization.",
+  "limitations": [
+    "One trial per firmware, approximately one-minute sampling resolution; not proof of exactly equal electrical consumption.",
+    "Routine reply logging is activity-dependent and scarce during idle; reducing it is unlikely to address dominant idle consumption.",
+    "Next single-factor experiment should restore baseline logging before changing CPU frequency; never combine E1 and E2 and attribute gains solely to E2."
+  ]
+}
