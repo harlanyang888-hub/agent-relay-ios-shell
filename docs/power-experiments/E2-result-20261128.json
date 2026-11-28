@@ -1,0 +1,25 @@
+{
+  "runId": "DDDEF5E0-0168-4D67-98B0-515E2653CCED",
+  "firmware": "d1993b3",
+  "phoneVersion": "1.0.52 (55)",
+  "reportId": "3d737eae-ac44-4ec3-864b-6e22e0335e68",
+  "startedAt": "2026-11-28T11:43:59Z",
+  "first90PercentAt": "2026-11-28T12:18:17Z",
+  "startPercent": 100,
+  "endPercent": 90,
+  "elapsedSecondsReported": 2058,
+  "sampleCount": 36,
+  "maxGapSecondsReported": 60,
+  "issues": ["测试期间手动刷新电量"],
+  "status": "completed",
+  "qualifiedForAutomaticComparison": false,
+  "baselineSeconds": 1799,
+  "descriptiveDifferenceSeconds": 259,
+  "descriptiveDurationChangePercent": 14.397,
+  "decision": "Promising trend only; manual refresh violates predeclared comparison criteria. Do not claim confirmed 14.4 percent improvement.",
+  "notes": [
+    "CPU halving does not halve whole-device power; no automatic light sleep enabled.",
+    "Further opportunities include verified unused peripheral power rails, event-driven button waiting, and separately validated BLE/controller sleep or automatic light sleep. Ranking depends on measured power breakdown.",
+    "Do not extrapolate this 100-to-90-percent window into full battery life."
+  ]
+}
