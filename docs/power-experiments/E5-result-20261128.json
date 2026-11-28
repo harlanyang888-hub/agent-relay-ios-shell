@@ -1,0 +1,30 @@
+{
+  "runId": "9F42CCDA-E53D-47EE-9142-8742B7FB7F13",
+  "firmware": "4953b1d",
+  "phoneVersion": "1.0.52 (55)",
+  "reportId": "895e8c65-45b9-461d-953d-43e533253e05",
+  "startedAt": "2026-11-28T14:40:01Z",
+  "first90PercentAt": "2026-11-28T15:13:39Z",
+  "startPercent": 100,
+  "endPercent": 90,
+  "startVoltageV": 4.09,
+  "endVoltageV": 4.01,
+  "first99PercentAt": "2026-11-28T14:41:01Z",
+  "elapsedSecondsReported": 2018,
+  "sampleCount": 35,
+  "maxGapSecondsReported": 60,
+  "issues": ["测试期间手动刷新电量"],
+  "qualifiedForAutomaticComparison": false,
+  "e4ReferenceSeconds": 2421,
+  "descriptiveDifferenceSeconds": -403,
+  "descriptiveDurationChangePercent": -16.646,
+  "decision": "Withdraw E5 from power-saving candidates and return to E4; no benefit established. Cause of shorter percentage-window duration not proven.",
+  "notes": [
+    "No evidence of sudden permanent battery capacity loss; do not attribute this result to wear.",
+    "DFS transition/PM overhead and insufficient low-frequency residency are hypotheses, not a proven explanation for the 403-second difference.",
+    "Only runtime DFS configuration was verified; low-frequency residency and whole-device current were not measured.",
+    "100-percent reading at 4.09V does not establish equal starting stored energy across runs; voltage alone is not capacity or charge completion proof.",
+    "E4 and E5 each have refresh flags and single trials. Use controlled A-B-A at a middle charge window or external power measurement before claiming causal energy changes.",
+    "Do not change the existing one-second capture-confirmation/haptic behavior during power tests."
+  ]
+}
