@@ -180,9 +180,21 @@ func command(_ sequence: UInt32, seconds: Double = 8) -> BLELabCommand {
     // without automatically reopening the microphone.
     service.stopRecording(shouldProcess: false); await release(third)
     check(watch.isPausedDraft, "External phone stop lost captured segment")
+    // Match the reported idle scenario: eight separate segments remain unsent,
+    // then a fresh controller restores the journal and a physical watch resumes.
+    for _ in 0..<7 {
+        watch.phoneStart()
+        let manager = await activate(watch)
+        service.capturedRecordingDuration = 0.5; await settle(0.6)
+        watch.phonePause(); await release(manager)
+    }
+    let pausedDraft = journal()["draft"] as! [String: Any]
+    let segmentOrder = pausedDraft["segments"] as! [String]
+    check(segmentOrder.count == 8, "Repeated unsent pauses lost segments")
     let recovered = WatchVoiceSession(storageRoot: root)
     check(recovered.isPausedDraft && !service.isRecording, "Journal restart auto-recorded or lost draft")
-    recovered.phoneStart()
+    check((journal()["draft"] as! [String: Any])["segments"] as! [String] == segmentOrder, "Restart reordered paused segments")
+    wire(recovered, .bootShort)
     let fourth = await activate(recovered)
     service.capturedRecordingDuration = 0.5
     await settle(0.6)
@@ -198,6 +210,7 @@ func command(_ sequence: UInt32, seconds: Double = 8) -> BLELabCommand {
     await release(fourth); await settle(0.5)
     saved = journal(); deliveries = saved["deliveries"] as! [[String:Any]]
     check(deliveries.count == 2 && saved["session"] == nil, "Hang-up during merge lost message or retained closed context")
+    check(abs((deliveries[1]["duration"] as! Double) - 4.5) < 0.001, "Restart lost one of eight unsent segments or included pause gaps")
     check(deliveries[1]["session"] as! String != originalSession, "Explicit end did not create new context next time")
     check(deliveries.allSatisfy { $0["state"] as? String == "pending" }, "Offline files did not remain pending")
     check(responses.last?[3] == WatchReply.Result.applied.rawValue, "PWR during save did not receive terminal confirmation")

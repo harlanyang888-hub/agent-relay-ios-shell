@@ -132,7 +132,12 @@ final class WatchVoiceSession {
             }
             if journal.draft?.segments.isEmpty == true { journal.draft = nil }
             try save()
-        } catch { storageReady = false; lastError = "草稿存储不可用：\(error.localizedDescription)" }
+            log("草稿恢复完成 segments=\(journal.draft?.segments.count ?? 0) pending=\(journal.deliveries.count) capture=\(journal.draft == nil ? "idle" : "paused")；不会自动开麦")
+        } catch {
+            storageReady = false
+            lastError = "草稿存储不可用：\(error.localizedDescription)"
+            log(lastError!)
+        }
     }
 
     private func save() throws {
