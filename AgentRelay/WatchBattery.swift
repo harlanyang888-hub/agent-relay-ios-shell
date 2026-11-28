@@ -8,12 +8,14 @@ struct WatchBatterySample {
     let percent: Int?
     let millivolts: Int?
     let watchUptime: UInt32
+    let refreshToken: UInt16
 
     init?(packet: Data, now: Date = Date()) {
         let b = Array(packet)
         guard b.count == 12, b[0] == 1, b[1] & 1 != 0 else { return nil }
         receivedAt = now
         watchUptime = (0..<4).reduce(UInt32(0)) { $0 | UInt32(b[6 + $1]) << UInt32($1 * 8) }
+        refreshToken = UInt16(b[10]) | UInt16(b[11]) << 8
         present = b[1] & 2 != 0
         usb = b[1] & 4 != 0
         charging = present && b[1] & 8 != 0
@@ -63,7 +65,7 @@ final class WatchBatteryStore {
         notify()
     }
     func disconnected(_ id: UUID) {
-        guard deviceID == id else { return }
+        guard deviceID == id, connected else { return }
         refreshTimeout?.cancel(); refreshTimeout = nil; pendingRefreshToken = nil
         connected = false; notify()
         WatchBatteryExperiment.shared.disconnected(id)
@@ -154,6 +156,7 @@ final class WatchBatteryExperiment {
         var firmware: String // Operator-declared identifier, not a BLE firmware read.
         var device: UUID
         var phoneVersion: String
+        var osVersion = ProcessInfo.processInfo.operatingSystemVersionString
         var scenario = "连接待机"
         var status = "armed"
         var armedAt: Date
@@ -240,6 +243,7 @@ final class WatchBatteryExperiment {
             return // Cached reads / duplicate notifications are not new samples.
         } else {
             let percent = sample.percent!
+            if sample.refreshToken != 0 { issue("测试期间手动刷新电量") }
             if let previous = run.lastAt {
                 let gap = date.timeIntervalSince(previous)
                 if gap <= 0 { issue("手机时间发生变化"); run.status = "interrupted"; run.endedAt = date }
@@ -266,14 +270,15 @@ final class WatchBatteryExperiment {
         persist()
         #if canImport(UIKit)
         let elapsed = run.startedAt.map { Int(date.timeIntervalSince($0)) } ?? 0
-        DeviceDiagnostics.shared.log("BATTERY TEST id=\(run.id) status=\(run.status) start=\(run.startPercent ?? -1) current=\(run.endPercent ?? -1) elapsed=\(elapsed)s samples=\(run.samples) maxGap=\(Int(run.maxGap))s issues=\(run.issues.joined(separator: ";"))")
+        let start = run.startedAt.map { ISO8601DateFormatter().string(from: $0) } ?? "unknown"
+        DeviceDiagnostics.shared.log("BATTERY TEST id=\(run.id) label=\(run.label) firmware=\(run.firmware) status=\(run.status) startedAt=\(start) start=\(run.startPercent ?? -1) current=\(run.endPercent ?? -1) elapsed=\(elapsed)s samples=\(run.samples) maxGap=\(Int(run.maxGap))s issues=\(run.issues.joined(separator: ";"))")
         #endif
     }
     func comparison(for run: Run) -> (baseline: Run, gain: Double, extraSeconds: Double)? {
         guard storageError == nil, run.qualified, let duration = run.duration,
               let baseline = runs.first(where: {
                   $0.id != run.id && $0.qualified && $0.armedAt < run.armedAt && $0.device == run.device &&
-                  $0.phoneVersion == run.phoneVersion && $0.scenario == run.scenario &&
+                  $0.phoneVersion == run.phoneVersion && $0.osVersion == run.osVersion && $0.scenario == run.scenario &&
                   $0.startPercent == run.startPercent && $0.endPercent == run.endPercent
               }), let baseDuration = baseline.duration, baseDuration > 0 else { return nil }
         return (baseline, (duration / baseDuration - 1) * 100, duration - baseDuration)
