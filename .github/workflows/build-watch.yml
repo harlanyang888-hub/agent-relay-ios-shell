@@ -14,6 +14,7 @@ jobs:
         shell: bash
         run: |
           python3 tools/test_battery_access.py
+          python3 tools/test_audio_rail.py
           gcc -std=c11 -Wall -Wextra -Werror firmware/watch/main/watch_protocol.c firmware/watch/tests/protocol_test.c -Ifirmware/watch/main -o /tmp/protocol-test
           /tmp/protocol-test
       - name: Build ESP32-S3
