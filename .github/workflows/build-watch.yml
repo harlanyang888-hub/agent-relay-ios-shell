@@ -16,6 +16,8 @@ jobs:
           python3 tools/test_battery_access.py
           gcc -std=c11 -Wall -Wextra -Werror firmware/watch/main/watch_protocol.c firmware/watch/tests/protocol_test.c -Ifirmware/watch/main -o /tmp/protocol-test
           /tmp/protocol-test
+          gcc -std=c11 -Wall -Wextra -Werror firmware/watch/main/watch_adc_standby.c firmware/watch/tests/adc_standby_test.c -Ifirmware/watch/main -o /tmp/adc-standby-test
+          /tmp/adc-standby-test
       - name: Build ESP32-S3
         shell: bash
         working-directory: firmware/watch
