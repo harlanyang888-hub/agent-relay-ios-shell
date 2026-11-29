@@ -23,6 +23,7 @@
 #include "watch_battery.h"
 #include "watch_wake.h"
 #include "watch_wait_policy.h"
+#include "watch_sleep_probe.h"
 
 // All BLE callbacks enqueue events. Only the application task owns recording state.
 #define UUID(x) BLE_UUID128_INIT(0x80,0x81,0x4b,0xa3,0xf2,0x73,0xd5,0xa2,0x93,0x4e,0x44,0x6b,x,0x02,0xd7,0xa8)
@@ -125,7 +126,18 @@ static int gap_event(struct ble_gap_event *event,void *arg) {
         }
         else advertise();
         ESP_LOGI(TAG,"GAP connect status=%d handle=%u",event->connect.status,event->connect.conn_handle);
+        if(event->connect.status==0) {
+            struct ble_gap_conn_desc timing;
+            if(ble_gap_conn_find(event->connect.conn_handle,&timing)==0)
+                ESP_LOGI(TAG,"BLE timing interval_units_1.25ms=%u latency=%u supervision_units10ms=%u",timing.conn_itvl,timing.conn_latency,timing.supervision_timeout);
+        }
         break;
+    case BLE_GAP_EVENT_CONN_UPDATE: {
+        struct ble_gap_conn_desc timing;
+        if(ble_gap_conn_find(event->conn_update.conn_handle,&timing)==0)
+            ESP_LOGI(TAG,"BLE timing updated interval_units_1.25ms=%u latency=%u supervision_units10ms=%u",timing.conn_itvl,timing.conn_latency,timing.supervision_timeout);
+        break;
+    }
     case BLE_GAP_EVENT_DISCONNECT:
         watch_battery_link(BLE_HS_CONN_HANDLE_NONE);
         ESP_LOGI(TAG,"GAP disconnect handle=%u reason=%d",event->disconnect.conn.conn_handle,event->disconnect.reason);
@@ -237,6 +249,7 @@ void app_main(void) {
     int deferred_gesture=-1;
     ESP_LOGI(TAG,"watch protocol v3; requires matching phone build; no local microphone capture");
     ESP_LOGI(TAG,"pins BOOT=%d PWR=%d motor=GPIO18",gpio_get_level(GPIO_NUM_0),gpio_get_level(GPIO_NUM_10));
+    watch_sleep_probe_init();
     esp_pm_config_t runtime_power={.max_freq_mhz=80,.min_freq_mhz=40,.light_sleep_enable=wake_ready};
     esp_err_t sleep_rc=esp_pm_configure(&runtime_power);
     ESP_LOGI(TAG,"E8 automatic light sleep requested=%d result=%s; USB connection holds sleep lock",wake_ready,esp_err_to_name(sleep_rc));
