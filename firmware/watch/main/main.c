@@ -8,6 +8,7 @@
 #include "esp_log.h"
 #include "esp_random.h"
 #include "esp_timer.h"
+#include "esp_pm.h"
 #include "nvs_flash.h"
 #include "nvs.h"
 #include "nimble/nimble_port.h"
@@ -197,6 +198,10 @@ static int gesture(button *b,bool pressed,uint64_t now) {
     return 0;
 }
 void app_main(void) {
+    esp_pm_config_t power_config={0};
+    esp_err_t power_rc=esp_pm_get_configuration(&power_config);
+    ESP_LOGI(TAG,"E7 DFS config rc=%s max=%d min=%d light_sleep=%d",esp_err_to_name(power_rc),
+        power_config.max_freq_mhz,power_config.min_freq_mhz,power_config.light_sleep_enable);
     // Do not erase NVS on initialization failure: it contains pairing identity/keys.
     ESP_ERROR_CHECK(nvs_flash_init());
     nvs_handle_t store;ESP_ERROR_CHECK(nvs_open("relay_watch",NVS_READWRITE,&store));

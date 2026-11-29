@@ -1,12 +1,14 @@
 #include "watch_power_audit.h"
 #include "watch_adc_standby.h"
+#include "watch_idle_rails.h"
+#include "watch_display_sleep.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "esp_log.h"
 
 /* Startup diagnostics plus identity-guarded ES7210 software standby.
- * No PMIC, power rail, reset or clock source configuration is written. */
+ * E7 additionally disables only unused PMIC outputs and requests panel sleep. */
 static bool snapshot(i2c_master_dev_handle_t device, const char *name,
                      const uint8_t *registers, size_t count) {
     for (size_t i=0; i<count; ++i) {
@@ -91,6 +93,9 @@ void watch_power_audit(i2c_master_bus_handle_t bus, i2c_master_dev_handle_t pmic
         } else ESP_LOGI("relay-power-audit","IMU address=%02x absent or unmatched identity=%02x error=%s",address,who,esp_err_to_name(rc));
         i2c_master_bus_rm_device(codec);
     }
+    watch_rail_result result=watch_idle_rails(adc_read,adc_write,pmic);
+    ESP_LOGW("relay-power-audit","E7 unused rails result=%d (0=applied 1=already 2=skipped 3=rolled-back 4=RESTORE-FAILED)",result);
     snapshot(pmic,"PMIC-after",rails,sizeof(rails));
-    ESP_LOGI("relay-power-audit","E6b guarded ADC standby and audit finished; normal battery telemetry continues");
+    watch_display_sleep();
+    ESP_LOGI("relay-power-audit","E7 startup power configuration finished; normal battery telemetry continues");
 }

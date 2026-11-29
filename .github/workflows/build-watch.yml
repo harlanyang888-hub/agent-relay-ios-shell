@@ -18,6 +18,8 @@ jobs:
           /tmp/protocol-test
           gcc -std=c11 -Wall -Wextra -Werror firmware/watch/main/watch_adc_standby.c firmware/watch/tests/adc_standby_test.c -Ifirmware/watch/main -o /tmp/adc-standby-test
           /tmp/adc-standby-test
+          gcc -std=c11 -Wall -Wextra -Werror firmware/watch/main/watch_idle_rails.c firmware/watch/tests/idle_rails_test.c -Ifirmware/watch/main -o /tmp/idle-rails-test
+          /tmp/idle-rails-test
       - name: Build ESP32-S3
         shell: bash
         working-directory: firmware/watch
@@ -29,7 +31,9 @@ jobs:
           grep '^CONFIG_BT_CTRL_MODEM_SLEEP=y$' sdkconfig
           grep '^CONFIG_BT_CTRL_SLEEP_MODE_EFF=1$' sdkconfig
           grep '^CONFIG_BT_CTRL_SLEEP_CLOCK_EFF=1$' sdkconfig
-          grep '^# CONFIG_PM_ENABLE is not set$' sdkconfig
+          grep '^CONFIG_PM_ENABLE=y$' sdkconfig
+          grep '^CONFIG_PM_DFS_INIT_AUTO=y$' sdkconfig
+          grep '^# CONFIG_FREERTOS_USE_TICKLESS_IDLE is not set$' sdkconfig
       - uses: actions/upload-artifact@v4
         with:
           name: agent-relay-watch-development
