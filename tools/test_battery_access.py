@@ -36,6 +36,9 @@ struct os_mbuf { uint8_t bytes[64]; uint16_t len; };
 struct ble_gatt_access_ctxt { int op; struct os_mbuf *om; };
 struct ble_gap_conn_desc { struct { bool encrypted; } sec_state; };
 static bool peer_encrypted;
+static bool queue_accepts=true;
+static unsigned wake_signals;
+static void watch_wake_signal(void) { ++wake_signals; }
 static int packet_lock;
 static uint8_t readable_packet[20], identity[16];
 static unsigned readable_length;
@@ -56,7 +59,7 @@ static int ble_hs_mbuf_to_flat(struct os_mbuf *om, void *dst, unsigned max, uint
     memcpy(dst,om->bytes,om->len);*length=om->len;return 0;
 }
 static int xQueueSend(void *queue, const app_event *event, int wait) {
-    (void)queue;(void)event;(void)wait;return pdTRUE;
+    (void)queue;(void)event;(void)wait;return queue_accepts ? pdTRUE : 0;
 }
 static void watch_battery_packet(uint8_t *out) { memset(out,0,12);out[0]=1;out[2]=96; }
 static bool watch_battery_request(uint16_t token) { return token!=0; }
@@ -87,6 +90,14 @@ int main(void) {
     assert(access_value(BLE_HS_CONN_HANDLE_NONE,19,&ctx,(void*)2)==BLE_ATT_ERR_INSUFFICIENT_ENC);
     peer_encrypted=false;
     assert(access_value(1,23,&ctx,(void*)4)==BLE_ATT_ERR_INSUFFICIENT_ENC);
+    om.len=20;
+    assert(access_value(1,19,&ctx,(void*)2)==BLE_ATT_ERR_INSUFFICIENT_ENC && wake_signals==0);
+    peer_encrypted=true;
+    assert(access_value(1,19,&ctx,(void*)2)==0 && wake_signals==1);
+    queue_accepts=false;
+    assert(access_value(1,19,&ctx,(void*)2)==BLE_ATT_ERR_INSUFFICIENT_RES && wake_signals==1);
+    om.len=19;
+    assert(access_value(1,19,&ctx,(void*)2)==BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN && wake_signals==1);
     puts("Production callback: local battery notify read succeeds; unencrypted peers, identity, button data and writes remain protected");
 }
 '''.replace('EXPECT_BUG', '1' if args.expect_bug else '0')
