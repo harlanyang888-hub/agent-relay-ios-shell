@@ -30,5 +30,11 @@ Update: motion sensor audit 190c562 confirmed CTRL7=00 and CTRL8=00, so do not
 request a motion-sensor discharge trial. The ES7210 standby candidate c04cbc9
 was implemented and physically tried, failed readback, automatically rolled back,
 and was withdrawn; see E6-ADC-STANDBY-20261129.md. Physical watch now runs the
-restored read-only 190c562 image, with ADC baseline state verified. Display and
-touch state evaluation remains unfinished. No additional saving is established.
+restored read-only 190c562 image, with ADC baseline state verified.
+
+Later update: E6b corrects reserved-bit writes and requires manufacturer chip ID.
+It has been flashed as4595c90 and target standby registers verified across reset;
+PMIC and battery telemetry remain healthy. Physical watch now runs E6b.
+User recording validation is pending; discharge testing must wait for that.
+Display/touch evaluation remains unfinished. No additional runtime saving has
+yet been measured. See E6b-ADC-VALID-BITS-20261129.md for full evidence.
