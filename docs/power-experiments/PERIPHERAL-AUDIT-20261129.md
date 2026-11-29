@@ -56,7 +56,13 @@ Observed readback:
   phone reply result=0 followed. This is connection evidence, not a complete
   physical recording-chain validation.
 
-No rail or codec configuration was changed. No recording gesture test has yet
-been performed on this diagnostic candidate. Do not count this as a new battery
-test or claim a runtime improvement. Further optimization must use the observed
-states rather than assuming all powered peripherals are active.
+No rail or codec configuration was changed. User subsequently reported the
+recording sequence worked. Archived phone report
+34abe553-ad93-4c7d-b29b-568a7403dd22 (generated 2026-11-29T03:15:19Z) confirms
+resume at 03:13:52Z, capture growth, PWR END action=3 at 03:14:01Z,
+two persisted segments totaling 14.8 seconds, server acceptance at 03:14:02Z
+(message eea55dbb-847b-44c1-9c64-e1221ceb5469), and conversations=0.
+This validates the observed short sequence, not long-idle reliability.
+Do not count this as a new battery test or claim a runtime improvement. Further
+optimization must use the observed states rather than assuming all powered
+peripherals are active.
