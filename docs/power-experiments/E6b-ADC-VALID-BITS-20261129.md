@@ -38,8 +38,21 @@ PMIC 80=0f,81=00,90=ff,91=01 unchanged; battery valid100%, USB,4112mV.
 BLE encrypted/bonded around1.29seconds, phone reply result=0 around1.87seconds.
 Serial: D:/ahk脚本/agent-relay-ios-shell-builds/watch-E6b-4595c90-boot.log.
 
-Recording gesture validation pending. User asked to keep USB connected and test
-locked-screen start/pause/resume/PWR-END before any discharge trial. Do not claim
-recording stability or battery gain until those checks are completed.
+Short recording validation passed. User reported no observed chain problem.
+Archived phone report c1fa38a3-4858-4bcd-b618-12b34bbda820, generated
+2026-11-29T03:59:20Z, confirms start 03:57:33Z, pause03:57:42Z,
+resume03:57:44Z, pause03:57:54Z, PWR-END action3 at03:57:56Z; two segments
+persisted as17.2seconds and server acceptance in the same second, message
+ec0b82d6-cc0d-4e0c-9b07-7443ed4f16e2. Runtime recording=false afterward;
+battery samples continued at03:58:17Z and03:59:17Z. This establishes the observed
+short sequence, not long-idle reliability or a measured battery gain.
+
+Discharge comparison may now proceed using the same80-to-70 interval as the
+E4 reference. Prediction: likely a small incremental saving, potentially below
+minute-sample resolution; the baseline already disabled analog and mic blocks,
+and the app never started I2S master clocks. No defensible numerical current
+delta can be calculated from full-operation datasheet power figures. Avoid
+claiming a precise percentage or using active-to-standby chip power as the whole
+watch saving. Do not interpret one coarse percent run as a precise effect size.
 
 Source: https://files.waveshare.com/wiki/common/ES7210_DS.pdf
