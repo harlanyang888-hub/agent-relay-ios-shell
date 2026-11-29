@@ -1,0 +1,237 @@
+{
+  "sourceSha256": "f380871f9f85b2a2be973eb131f40610355708e97668d208bd4c812b3438a0b6",
+  "sourceRows": 1087,
+  "experimentId": "2C27D033-B4A4-4A67-8EC0-F2A8633786B3",
+  "firmwareAttribution": "E4-a789fbf per physical flash records; file version is phone version, not firmware attestation",
+  "bootTimeInferredFromUptime": "2026-11-29T01:05:02+00:00",
+  "first": {
+    "at": "2026-11-29T01:08:02Z",
+    "batteryPresent": true,
+    "charging": false,
+    "device": "1293622B-D737-64D8-E8CC-2BFBA4B79E8A",
+    "experimentId": "2C27D033-B4A4-4A67-8EC0-F2A8633786B3",
+    "millivolts": 4081,
+    "percent": 99,
+    "usb": false,
+    "valid": true,
+    "version": "1.0.52",
+    "watchUptime": 180
+  },
+  "last": {
+    "at": "2026-11-29T02:41:02Z",
+    "batteryPresent": true,
+    "charging": false,
+    "device": "1293622B-D737-64D8-E8CC-2BFBA4B79E8A",
+    "millivolts": 3825,
+    "percent": 69,
+    "usb": false,
+    "valid": true,
+    "version": "1.0.52",
+    "watchUptime": 5760
+  },
+  "observedDurationSeconds": 5580,
+  "maxSampleGapSeconds": 65,
+  "maxWallUptimeDifferenceSeconds": 8,
+  "rawSessionSamples": 94,
+  "uniqueUptimeSamples": 94,
+  "windowsSeconds": {
+    "95->90": 900,
+    "90->80": 1860,
+    "80->70": 1860
+  },
+  "firstObserved": {
+    "99": {
+      "at": "2026-11-29T01:08:02Z",
+      "percent": 99,
+      "millivolts": 4081,
+      "watchUptime": 180
+    },
+    "98": {
+      "at": "2026-11-29T01:11:02Z",
+      "percent": 98,
+      "millivolts": 4071,
+      "watchUptime": 360
+    },
+    "97": {
+      "at": "2026-11-29T01:14:02Z",
+      "percent": 97,
+      "millivolts": 4061,
+      "watchUptime": 540
+    },
+    "96": {
+      "at": "2026-11-29T01:17:02Z",
+      "percent": 96,
+      "millivolts": 4046,
+      "watchUptime": 720
+    },
+    "95": {
+      "at": "2026-11-29T01:20:02Z",
+      "percent": 95,
+      "millivolts": 4040,
+      "watchUptime": 900
+    },
+    "94": {
+      "at": "2026-11-29T01:23:02Z",
+      "percent": 94,
+      "millivolts": 4030,
+      "watchUptime": 1080
+    },
+    "93": {
+      "at": "2026-11-29T01:26:02Z",
+      "percent": 93,
+      "millivolts": 4021,
+      "watchUptime": 1260
+    },
+    "92": {
+      "at": "2026-11-29T01:29:02Z",
+      "percent": 92,
+      "millivolts": 4007,
+      "watchUptime": 1440
+    },
+    "91": {
+      "at": "2026-11-29T01:32:02Z",
+      "percent": 91,
+      "millivolts": 4001,
+      "watchUptime": 1620
+    },
+    "90": {
+      "at": "2026-11-29T01:35:02Z",
+      "percent": 90,
+      "millivolts": 3990,
+      "watchUptime": 1800
+    },
+    "89": {
+      "at": "2026-11-29T01:38:02Z",
+      "percent": 89,
+      "millivolts": 3984,
+      "watchUptime": 1980
+    },
+    "88": {
+      "at": "2026-11-29T01:41:02Z",
+      "percent": 88,
+      "millivolts": 3978,
+      "watchUptime": 2160
+    },
+    "87": {
+      "at": "2026-11-29T01:44:02Z",
+      "percent": 87,
+      "millivolts": 3971,
+      "watchUptime": 2340
+    },
+    "86": {
+      "at": "2026-11-29T01:47:02Z",
+      "percent": 86,
+      "millivolts": 3963,
+      "watchUptime": 2520
+    },
+    "85": {
+      "at": "2026-11-29T01:50:02Z",
+      "percent": 85,
+      "millivolts": 3953,
+      "watchUptime": 2700
+    },
+    "84": {
+      "at": "2026-11-29T01:53:02Z",
+      "percent": 84,
+      "millivolts": 3944,
+      "watchUptime": 2880
+    },
+    "83": {
+      "at": "2026-11-29T01:56:02Z",
+      "percent": 83,
+      "millivolts": 3935,
+      "watchUptime": 3060
+    },
+    "82": {
+      "at": "2026-11-29T02:00:05Z",
+      "percent": 82,
+      "millivolts": 3928,
+      "watchUptime": 3300
+    },
+    "81": {
+      "at": "2026-11-29T02:03:02Z",
+      "percent": 81,
+      "millivolts": 3921,
+      "watchUptime": 3480
+    },
+    "80": {
+      "at": "2026-11-29T02:06:02Z",
+      "percent": 80,
+      "millivolts": 3913,
+      "watchUptime": 3660
+    },
+    "79": {
+      "at": "2026-11-29T02:09:02Z",
+      "percent": 79,
+      "millivolts": 3899,
+      "watchUptime": 3840
+    },
+    "78": {
+      "at": "2026-11-29T02:13:02Z",
+      "percent": 78,
+      "millivolts": 3893,
+      "watchUptime": 4080
+    },
+    "77": {
+      "at": "2026-11-29T02:16:03Z",
+      "percent": 77,
+      "millivolts": 3885,
+      "watchUptime": 4260
+    },
+    "76": {
+      "at": "2026-11-29T02:19:02Z",
+      "percent": 76,
+      "millivolts": 3880,
+      "watchUptime": 4440
+    },
+    "75": {
+      "at": "2026-11-29T02:22:06Z",
+      "percent": 75,
+      "millivolts": 3871,
+      "watchUptime": 4620
+    },
+    "74": {
+      "at": "2026-11-29T02:25:02Z",
+      "percent": 74,
+      "millivolts": 3864,
+      "watchUptime": 4800
+    },
+    "73": {
+      "at": "2026-11-29T02:28:02Z",
+      "percent": 73,
+      "millivolts": 3857,
+      "watchUptime": 4980
+    },
+    "72": {
+      "at": "2026-11-29T02:31:02Z",
+      "percent": 72,
+      "millivolts": 3850,
+      "watchUptime": 5160
+    },
+    "71": {
+      "at": "2026-11-29T02:34:02Z",
+      "percent": 71,
+      "millivolts": 3840,
+      "watchUptime": 5340
+    },
+    "70": {
+      "at": "2026-11-29T02:37:02Z",
+      "percent": 70,
+      "millivolts": 3834,
+      "watchUptime": 5520
+    },
+    "69": {
+      "at": "2026-11-29T02:40:02Z",
+      "percent": 69,
+      "millivolts": 3827,
+      "watchUptime": 5700
+    }
+  },
+  "limitations": [
+    "Firmware mapping requires physical flash records; source-only rollback is distinct.",
+    "Percentages are observed PMIC estimates; unequal interval times do not prove unequal firmware current or battery degradation.",
+    "A 10-percent experiment completes once; subsequent untagged history belongs to extended observation, not an ongoing experiment.",
+    "No total-life or isolated DFS gain conclusion from this file alone.",
+    "After last valid battery sample, missing data does not establish poweroff time or cause."
+  ]
+}
