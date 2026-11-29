@@ -48,3 +48,31 @@ Requested only a2minute unplug/replug to inspect retained sleep counters, no
 recording/discharge trial. Await that measurement before declaring the cause
 confirmed or claiming a larger runtime improvement. Retain E8 binary for rollback;
 external power configuration is identical.
+
+## Follow-up: bidirectional ACK and missing console
+
+Source audit: PHONE_STATE writes enqueue before notifying the application task.
+The single pending request is retried every1000ms; normal commands expire after
+8000ms, sync after5000ms. RECEIVED does not complete the request or trigger a
+success haptic; only an accepted APPLIED response does. Rejected/timeout paths
+give failure feedback. Pending/deferred work retains10ms task waits, but this is
+not an explicit NO_LIGHT_SLEEP lock. Do not describe that wait as continuous
+awake time or claim battery-powered ACK behavior has been measured already.
+
+Reran production wake mocks, every wait-policy combination, protocol, battery
+callback authentication/queue, ADC and unused-rail rollback tests: all passed.
+These tests do not emulate radio timing or attest actual haptic delivery.
+
+Remote phone report8a91c675-c573-4649-9f84-a2d115572ea8 received2026-11-29T10:28:30Z
+shows phone1.0.52(55), recording=false, and uninterrupted minute battery reports
+through10:28:26Z. Both a normal console read and a65second terminal-DTR read
+returned no bytes. Therefore no new sleep counter result is available; battery
+task/BLE telemetry remains live, so a silent console alone is not a firmware hang.
+No new firmware was flashed in this follow-up.
+
+IDF5.5.1 USB Serial/JTAG documentation explicitly describes clock gating during
+light sleep and possible host failure to re-enumerate afterward. This is a
+plausible console failure mechanism, not confirmed root cause. Requested one
+3second computer-end unplug/replug without resetting the watch to test transport
+recovery while preserving RAM counters. Do not start another discharge trial yet.
+Reference: https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/api-guides/usb-serial-jtag-console.html
