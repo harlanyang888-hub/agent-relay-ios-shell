@@ -1,5 +1,6 @@
 #include "watch_battery.h"
 #include "watch_power_audit.h"
+#include "watch_wake.h"
 #include <string.h>
 #include "driver/i2c_master.h"
 #include "freertos/FreeRTOS.h"
@@ -74,6 +75,7 @@ static void battery_task(void *arg) {
         portENTER_CRITICAL(&lock);memcpy(cached,packet,12);uint16_t handle=connection;portEXIT_CRITICAL(&lock);
         ESP_LOGI("relay-battery","valid=%d present=%d usb=%d charging=%d percent=%u millivolts=%u",
             !!(packet[1]&1),!!(packet[1]&2),!!(packet[1]&4),!!(packet[1]&8),packet[2],packet[4]|packet[5]<<8);
+        watch_wake_diagnostics();
         struct ble_gap_conn_desc desc;
         if(handle!=BLE_HS_CONN_HANDLE_NONE && ble_gap_conn_find(handle,&desc)==0 && desc.sec_state.encrypted)
             ble_gatts_chr_updated(characteristic);

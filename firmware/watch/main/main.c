@@ -21,6 +21,8 @@
 #include "pairing_reset.h"
 #include "watch_link.h"
 #include "watch_battery.h"
+#include "watch_wake.h"
+#include "watch_wait_policy.h"
 
 // All BLE callbacks enqueue events. Only the application task owns recording state.
 #define UUID(x) BLE_UUID128_INIT(0x80,0x81,0x4b,0xa3,0xf2,0x73,0xd5,0xa2,0x93,0x4e,0x44,0x6b,x,0x02,0xd7,0xa8)
@@ -73,7 +75,9 @@ static int access_value(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctx
     if(arg==(void*)2 && ctxt->op==BLE_GATT_ACCESS_OP_WRITE_CHR) {
         app_event event={.kind=PHONE_STATE,.handle=conn};uint16_t length=0;
         if(OS_MBUF_PKTLEN(ctxt->om)!=20 || ble_hs_mbuf_to_flat(ctxt->om,event.data,20,&length)!=0) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
-        return xQueueSend(events,&event,0)==pdTRUE ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
+        bool queued=xQueueSend(events,&event,0)==pdTRUE;
+        if(queued) watch_wake_signal();
+        return queued ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
     }
     if(arg==(void*)3 && ctxt->op==BLE_GATT_ACCESS_OP_READ_CHR)
         return os_mbuf_append(ctxt->om,identity,16)==0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
@@ -105,6 +109,7 @@ static void enqueue(enum event_kind kind,uint16_t handle,bool enabled) {
     app_event event={.kind=kind,.handle=handle,.enabled=enabled};
     // Loss of a link event is unsafe: reset rather than continue using stale state.
     if(xQueueSend(events,&event,0)!=pdTRUE) abort();
+    watch_wake_signal();
 }
 static int gap_event(struct ble_gap_event *event,void *arg) {
     (void)arg;
@@ -200,7 +205,7 @@ static int gesture(button *b,bool pressed,uint64_t now) {
 void app_main(void) {
     esp_pm_config_t power_config={0};
     esp_err_t power_rc=esp_pm_get_configuration(&power_config);
-    ESP_LOGI(TAG,"E7 DFS config rc=%s max=%d min=%d light_sleep=%d",esp_err_to_name(power_rc),
+    ESP_LOGI(TAG,"E8 initial DFS config rc=%s max=%d min=%d light_sleep=%d",esp_err_to_name(power_rc),
         power_config.max_freq_mhz,power_config.min_freq_mhz,power_config.light_sleep_enable);
     // Do not erase NVS on initialization failure: it contains pairing identity/keys.
     ESP_ERROR_CHECK(nvs_flash_init());
@@ -214,6 +219,7 @@ void app_main(void) {
     gpio_config_t buttons={.pin_bit_mask=1ULL<<0,.mode=GPIO_MODE_INPUT,.pull_up_en=GPIO_PULLUP_ENABLE};ESP_ERROR_CHECK(gpio_config(&buttons));
     gpio_config_t power_input={.pin_bit_mask=1ULL<<10,.mode=GPIO_MODE_INPUT,.pull_down_en=GPIO_PULLDOWN_ENABLE};ESP_ERROR_CHECK(gpio_config(&power_input));
     gpio_config_t motor={.pin_bit_mask=1ULL<<18,.mode=GPIO_MODE_OUTPUT};ESP_ERROR_CHECK(gpio_config(&motor));gpio_set_level(GPIO_NUM_18,0);
+    bool wake_ready=watch_wake_init();
     events=xQueueCreate(16,sizeof(app_event));assert(events);
     ESP_ERROR_CHECK(nimble_port_init());
     ble_hs_cfg.sync_cb=synchronized;ble_hs_cfg.store_status_cb=ble_store_util_status_rr;
@@ -231,6 +237,9 @@ void app_main(void) {
     int deferred_gesture=-1;
     ESP_LOGI(TAG,"watch protocol v3; requires matching phone build; no local microphone capture");
     ESP_LOGI(TAG,"pins BOOT=%d PWR=%d motor=GPIO18",gpio_get_level(GPIO_NUM_0),gpio_get_level(GPIO_NUM_10));
+    esp_pm_config_t runtime_power={.max_freq_mhz=80,.min_freq_mhz=40,.light_sleep_enable=wake_ready};
+    esp_err_t sleep_rc=esp_pm_configure(&runtime_power);
+    ESP_LOGI(TAG,"E8 automatic light sleep requested=%d result=%s; USB connection holds sleep lock",wake_ready,esp_err_to_name(sleep_rc));
     while(true) {
         uint64_t now=esp_timer_get_time()/1000;app_event event;
         while(xQueueReceive(events,&event,0)==pdTRUE) {
@@ -312,6 +321,8 @@ void app_main(void) {
             if(watch_request(&state,WATCH_SYNC,now)) {transmit(&state,link.handle);retry_at=now+1000;sync_at=UINT64_MAX;}
         }
         if(link.secure && link.subscribed && state.pending && now>=retry_at) {transmit(&state,link.handle);retry_at=now+1000;}
-        vTaskDelay(pdMS_TO_TICKS(10));
+        uint32_t wait_ms=watch_wait_ms(boot.raw,boot.stable,power.raw,power.stable,state.pending,
+            deferred_gesture>=0,link.secure && link.subscribed && sync_at!=UINT64_MAX);
+        watch_wake_wait(boot.raw,power.raw,wait_ms);
     }
 }

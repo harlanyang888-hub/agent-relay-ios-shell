@@ -1,1 +1,1 @@
-idf_component_register(SRCS "main.c" "watch_protocol.c" "watch_battery.c" "watch_power_audit.c" "watch_adc_standby.c" "watch_idle_rails.c" "watch_display_sleep.c" INCLUDE_DIRS "." REQUIRES bt nvs_flash esp_driver_gpio esp_driver_i2c esp_driver_spi esp_timer esp_pm)
+idf_component_register(SRCS "main.c" "watch_protocol.c" "watch_battery.c" "watch_power_audit.c" "watch_adc_standby.c" "watch_idle_rails.c" "watch_display_sleep.c" "watch_wake.c" INCLUDE_DIRS "." REQUIRES bt nvs_flash esp_driver_gpio esp_driver_i2c esp_driver_spi esp_timer esp_pm esp_hw_support)
