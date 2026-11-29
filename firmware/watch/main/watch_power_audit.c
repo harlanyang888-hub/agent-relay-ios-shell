@@ -58,6 +58,22 @@ void watch_power_audit(i2c_master_bus_handle_t bus, i2c_master_dev_handle_t pmic
         snapshot(codec,"address-40-unverified",power,sizeof(power));
         i2c_master_bus_rm_device(codec);
     } else ESP_LOGW("relay-power-audit","add address=40 error=%s",esp_err_to_name(rc));
+    /* Only the two documented QMI8658 strap addresses, no full bus scan. */
+    for (unsigned address=0x6a; address<=0x6b; ++address) {
+        config.device_address=address;
+        codec=NULL;
+        rc=i2c_master_bus_add_device(bus,&config,&codec);
+        if(rc!=ESP_OK) continue;
+        const uint8_t who_register=0x00;
+        uint8_t who=0;
+        rc=i2c_master_transmit_receive(codec,&who_register,1,&who,1,20);
+        if(rc==ESP_OK && who==0x05) {
+            ESP_LOGI("relay-power-audit","QMI8658 address=%02x identity=%02x",address,who);
+            const uint8_t control[]={0x01,0x02,0x03,0x04,0x08,0x09};
+            snapshot(codec,"QMI8658",control,sizeof(control));
+        } else ESP_LOGI("relay-power-audit","IMU address=%02x absent or unmatched identity=%02x error=%s",address,who,esp_err_to_name(rc));
+        i2c_master_bus_rm_device(codec);
+    }
     snapshot(pmic,"PMIC-after",rails,sizeof(rails));
     ESP_LOGI("relay-power-audit","read-only audit finished; normal battery telemetry continues");
 }
