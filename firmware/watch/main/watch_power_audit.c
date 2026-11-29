@@ -1,12 +1,11 @@
 #include "watch_power_audit.h"
-#include "watch_adc_standby.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "esp_log.h"
 
-/* Startup snapshots use register-address reads. E6 additionally applies the
- * guarded ES7210 software stop sequence below; PMIC rails are never written. */
+/* Startup-only diagnostic. The single transmitted byte selects a register for
+ * reading; no register value, reset, clock or power configuration is written. */
 static bool snapshot(i2c_master_dev_handle_t device, const char *name,
                      const uint8_t *registers, size_t count) {
     for (size_t i=0; i<count; ++i) {
@@ -19,14 +18,6 @@ static bool snapshot(i2c_master_dev_handle_t device, const char *name,
         ESP_LOGI("relay-power-audit","%s reg=%02x value=%02x",name,registers[i],value);
     }
     return true;
-}
-
-static bool adc_read(void *ctx,uint8_t reg,uint8_t *value) {
-    return i2c_master_transmit_receive((i2c_master_dev_handle_t)ctx,&reg,1,value,1,20)==ESP_OK;
-}
-static bool adc_write(void *ctx,uint8_t reg,uint8_t value) {
-    uint8_t data[]={reg,value};
-    return i2c_master_transmit((i2c_master_dev_handle_t)ctx,data,sizeof(data),20)==ESP_OK;
 }
 
 void watch_power_audit(i2c_master_bus_handle_t bus, i2c_master_dev_handle_t pmic) {
@@ -57,17 +48,14 @@ void watch_power_audit(i2c_master_bus_handle_t bus, i2c_master_dev_handle_t pmic
         i2c_master_bus_rm_device(codec);
     } else ESP_LOGW("relay-power-audit","add address=18 error=%s",esp_err_to_name(rc));
 
-    /* ES7210 address from board wiring. There is no verified chip-ID register;
-     * require the complete measured configuration fingerprint before standby. */
+    /* ES7210 address from board wiring. Identity is not established by these
+     * reads: retain raw values and never infer that a shutdown is safe. */
     config.device_address=0x40;
     codec=NULL;
     rc=i2c_master_bus_add_device(bus,&config,&codec);
     if (rc==ESP_OK) {
         const uint8_t power[]={0x01,0x06,0x08,0x40,0x41,0x42,0x47,0x48,0x49,0x4a,0x4b,0x4c};
         snapshot(codec,"address-40-unverified",power,sizeof(power));
-        watch_adc_result result=watch_adc_standby(adc_read,adc_write,codec);
-        ESP_LOGW("relay-power-audit","E6 ES7210 software standby result=%d (0=applied 1=already 2=skipped 3=rolled-back 4=RESTORE-FAILED)",result);
-        snapshot(codec,"ES7210-after-standby",power,sizeof(power));
         i2c_master_bus_rm_device(codec);
     } else ESP_LOGW("relay-power-audit","add address=40 error=%s",esp_err_to_name(rc));
     /* Only the two documented QMI8658 strap addresses, no full bus scan. */
@@ -87,5 +75,5 @@ void watch_power_audit(i2c_master_bus_handle_t bus, i2c_master_dev_handle_t pmic
         i2c_master_bus_rm_device(codec);
     }
     snapshot(pmic,"PMIC-after",rails,sizeof(rails));
-    ESP_LOGI("relay-power-audit","E6 audit and guarded ADC standby finished; normal battery telemetry continues");
+    ESP_LOGI("relay-power-audit","read-only audit finished; normal battery telemetry continues");
 }

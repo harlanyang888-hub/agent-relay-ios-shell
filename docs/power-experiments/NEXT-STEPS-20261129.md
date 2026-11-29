@@ -26,5 +26,9 @@ audio power-cut is deferred because E3 disturbed I2C and its cause is unresolved
 Automatic light sleep remains a separate later candidate because it directly
 affects the CPU/radio scheduling used by the recording trigger.
 
-Current physical firmware remains E4-based diagnostic b1c8634; no standby writes
-or new optimization were deployed as part of this plan.
+Update: motion sensor audit 190c562 confirmed CTRL7=00 and CTRL8=00, so do not
+request a motion-sensor discharge trial. The ES7210 standby candidate c04cbc9
+was implemented and physically tried, failed readback, automatically rolled back,
+and was withdrawn; see E6-ADC-STANDBY-20261129.md. Physical watch now runs the
+restored read-only 190c562 image, with ADC baseline state verified. Display and
+touch state evaluation remains unfinished. No additional saving is established.

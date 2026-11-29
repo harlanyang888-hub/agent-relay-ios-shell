@@ -31,10 +31,26 @@ successful E6, restore the saved baseline registers and read back, or use a true
 board power cycle followed by E4 and a confirming audit. Do not silently compare
 an E4 binary against retained E6 peripheral settings.
 
-Build and physical deployment: pending. Expected saving is unmeasured and may be
-small because parts of the ADC are already off. No doubling claim. First check
-PMIC/battery health and encrypted reconnection, then user recording sequence,
-then only one comparable 80-to-70 percent discharge trial if the chain passes.
+Outcome: WITHDRAWN, no battery trial requested. Commit c04cbc9 passed CI
+46220830114 (including every staged read/write failure rollback test and full
+ESP-IDF build), and was flashed physically. Application SHA256
+1c1faa11bbcb1f4fbe5e7b960a0b4ac5e21b54fa7f62f90ece74002db48346d1.
+At boot it returned ADC_STANDBY_ROLLED_BACK (3). Readback of every audited ADC
+register matched the measured baseline afterward, and PMIC rails were unchanged.
+The exact failing register/value was not logged, so do not claim a particular
+chip limitation, reserved-bit behavior, or cause. The host tests establish logic
+behavior, not hardware acceptance of the stop sequence.
+
+Physically restored read-only diagnostic 190c562; its audit reconfirmed ADC
+baseline registers, valid battery 100% / 4106 mV, and encrypted/bonded BLE link.
+Phone replies result=0 were received after reconnect. Source production binding
+to standby is removed; the pure helper and tests remain for historical review.
+No phone recording code changed. No recording gesture test or discharge test
+on E6 was performed. No new runtime gain was achieved.
+
+Logs:
+- D:/ahk脚本/agent-relay-ios-shell-builds/watch-E6-c04cbc9-boot.log
+- D:/ahk脚本/agent-relay-ios-shell-builds/watch-E6-reverted-190c562.log
 
 Sources:
 - https://raw.githubusercontent.com/espressif/esp-adf/118ba17dd1756c9f34bc8f38a6794142afb61266/components/esp_codec_dev/device/es7210/es7210.c
