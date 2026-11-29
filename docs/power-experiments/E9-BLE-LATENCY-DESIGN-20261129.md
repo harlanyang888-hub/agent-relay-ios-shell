@@ -81,3 +81,33 @@ settings,protocol and application wait policy. E8.2 small-yield cleanup is defer
 New host test covers all secure/subscribed/idle combinations,deadline boundaries,
 busy interruption,one-shot outcomes,stale disconnect,handle reuse,large uptime
 and descriptor envelope. Full build/physical deployment still pending here.
+
+## Physical E9 deployment and parameter acceptance
+
+CI46279629061 passed all tests,full IDF5.5.1 build and configuration assertions
+at13196b7e80a5aae1e82ca005ca92a8890d7fbbe7. Independent Ubuntu host checks
+passed including new BLE power policy; phone8core files still match52 baseline.
+App609904bytes,SHA2561effef2cfef5df2c22997c41b081de5972c975390d876421fd9a86bc07a36ade.
+Artifact D:/ahk脚本/agent-relay-ios-shell-builds/esp32-watch-13196b7.
+Preflash phone report0f9358fe-c041-44a2-be0b-59856dac5a35 received15:41:33Z
+showed recording=false,capturedSeconds0,USB attached. Factory backup verified;
+COM4 flash passed all hashes,NVS retained. Physical watch now runs E9,not E8.2.
+
+Boot/negotiation logwatch-E9-13196b7-negotiation.log confirms80/40DFS,1000Hz,
+3ms sleep gate,PM_PROFILING restored,GPIO wake ready,unchangedPMIC80=01/90=07/
+91=00,ADC standby,panel command transfersESP_OK,valid100%USB4105mV. BLE initial
+30ms/latency0/720ms at0.868s,encrypted/bonded1.315s,phone snapshot1.856s.
+Optional request initiated31.858s,APIrc0. At32.155s GAPcompletionstatus0 and
+actual descriptor interval36*1.25ms=45ms,latency1,supervision200*10ms=2000ms.
+Thus iPhone accepted this candidate on this connection. No forced disconnect,
+pairing reset or repeated application request observed in the50second capture.
+
+The permitted idle attendance interval is now90ms versus baseline30ms,which
+provides opportunity to skip connection events; the controller is not guaranteed
+to skip every allowed event. This is not a measured current/runtime improvement.
+USB held sleep lock during boot capture,so it cannot establish battery sleep duty.
+
+Requested locked-phone battery-powered2minute idle followed by start/pause/resume/
+PWR-long-send,haptic and latency observation,then USB reconnect. User validation
+pending. No discharge request yet; next energy comparison only after workflow
+check. Continue to preserve E8.1 tag/artifact as rollback and comparator.
