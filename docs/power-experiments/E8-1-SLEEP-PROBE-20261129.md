@@ -76,3 +76,33 @@ plausible console failure mechanism, not confirmed root cause. Requested one
 3second computer-end unplug/replug without resetting the watch to test transport
 recovery while preserving RAM counters. Do not start another discharge trial yet.
 Reference: https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/api-guides/usb-serial-jtag-console.html
+
+## Replug result: real automatic light sleep observed
+
+After the user reported reconnected, a65second read without reset recovered
+console output at uptime2820765397us. No USB device restart or firmware flash
+was performed. Log: D:/ahk脚本/agent-relay-ios-shell-builds/watch-E8-1-replug-check.log.
+USB recovery cause is not isolated by this observation.
+
+- Probe candidates7767; all7767 windows below30000us.
+- Positive exits7265; cumulative sleep-call elapsed162910206us; longest23357us.
+- SDK light_sleep_counts7265; light_sleep_reject_counts0.
+- USB NO_LIGHT_SLEEP lock held2606598753us,93%of boot time.
+- GPIO wake ready1; button_irqs0; idle_waits2822; idle_notifications2.
+- Battery valid100%,USB present,charging0,4106mV.
+
+All observed candidate windows would fail the old30ms duration gate at the
+point measured, supporting the concrete threshold mismatch under this run's
+conditions. This is not a historical E8 radio trace or an energy measurement.
+USB dominates this boot's duration; the cumulative162.9seconds must not be
+divided by total uptime and presented as battery-only sleep duty. Subtracting
+USB lock time leaves roughly214seconds of potentially unlocked time, but that
+estimate spans multiple USB transitions and is not a clean bounded experiment.
+Elapsed esp_light_sleep_start call time includes entry/exit overhead, not exact
+deep residency. No button press occurred since this boot, so no battery-powered
+ACK/haptic validation has yet been established by these counters.
+
+Requested one unplugged test: phone locked,2minute idle,then start/pause/resume/
+PWR-long-send,observe haptic/latency,then reconnect. Compare matching request
+sequences across phone replies and watch accepted/haptic logs when available.
+Do not ask for a10%discharge test or claim net current reduction yet.
