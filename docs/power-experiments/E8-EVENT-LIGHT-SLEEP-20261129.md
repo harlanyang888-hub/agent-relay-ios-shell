@@ -62,13 +62,44 @@ physical final validation, including first press after idle and pending END.
 
 ## Validation/deployment
 
-Pending: compile production wake bridge against GPIO/RTOS mocks, inject presses
-at every rearm stage, held-level storm protection, both press/release polarities,
-messages before/during wait and failure fallback. Original protocol, battery
-access, ADC/rail rollback tests and all wait policy states must pass. Full IDF
-build asserts tickless/BT crystal/USB lock configs before flash. Preserve NVS.
-Device remains E7 until a confirmed flash is recorded. Test only final combined
-candidate after automatic checks; E7 no longer needs a separate discharge trial.
+Passed host checks: production wake bridge compiled against GPIO/RTOS mocks,
+presses injected at every rearm stage, held-level storm protection, both
+press/release polarities, messages before/during wait and failure fallback.
+All128 wait-policy states, original protocol, battery access/auth/queue/wake
+checks, ADC and unused-rail rollback tests passed. Initial callback test harness
+needed the newly added wake boundary stub; it was updated and all tests rerun.
+
+Build commit404d07b101a2533406727ab03e77bdd097b42480 passed GitHub Actions
+46235797511, including full IDF and tickless/BT crystal/USB lock assertions.
+Eight frozen phone files match52 baseline; watch_protocol.c matchesE7 unchanged.
+App605040bytes SHA256
+64ef601c7e75e9568b65fe193a640dc4a01d2f1f23ce44e55f484c1516c556a6.
+Artifacts: D:/ahk脚本/agent-relay-ios-shell-builds/esp32-watch-404d07b.
+
+Physical flash viaCOM4 passed all-region hashes, NVS preserved. Pre-flash phone
+report27d5803c-be53-4fc0-957c-cc99e9b7dc3b showed recording=false.
+Current watch now runs E8 404d07b. Additional-reset boot confirms GPIO wake ready,
+automatic light sleep ESP_OK/max80/min40, BT main crystal, no former incompatible
+light-sleep warning, existing PMIC80=01/90=07/91=00 and ADC standby retained,
+display transfers ESP_OK, battery100% USB/4110mV. Encrypted/bonded/subscribed link
+ready around1.052s, phone reply result0 around1.832s.
+
+Serial after60s: battery valid100% USB/4105mV, wake ready1,idle_waits61,
+idle_notifications2,last_wakeup_cause0. This supports event-driven idle waiting
+and successful notification delivery; USB sleep lock intentionally prevents
+automatic light sleep, so no claim of battery-mode sleep residency from this.
+Phone report3446713b-549f-4c93-9b59-200c28f1f21a confirms encrypted identity,
+subscription and another battery sample at07:02:15Z, runtime recording=false.
+Logs:
+- D:/ahk脚本/agent-relay-ios-shell-builds/watch-E8-404d07b-boot.log
+- D:/ahk脚本/agent-relay-ios-shell-builds/watch-E8-404d07b-idle.log
+
+Final combined user experience/discharge trial pending. Disconnect USB to allow
+battery-mode sleep. Check the first press after idle, start/pause/resume/PWR-END
+and normal daily use in the same trial; keep minute history through80-to70.
+E7 has no separate discharge trial at the user's request. Current tests do not
+prove long-idle reliability, physical GPIO wake in sleep, or runtime gain. E7
+artifact76c7935 is retained for quick fallback with the same peripheral settings.
 
 Sources (pinned implementation inspected locally):
 - https://raw.githubusercontent.com/espressif/esp-idf/v5.5.1/components/bt/controller/esp32c3/Kconfig.in
