@@ -106,3 +106,37 @@ Requested one unplugged test: phone locked,2minute idle,then start/pause/resume/
 PWR-long-send,observe haptic/latency,then reconnect. Compare matching request
 sequences across phone replies and watch accepted/haptic logs when available.
 Do not ask for a10%discharge test or claim net current reduction yet.
+
+## User gesture test and phone evidence
+
+User feedback: "还可以"; treat as no reported obvious experience regression,
+not a quantified latency comparison or an exhaustive reliability result.
+Archived phone reportaa0c36cc-f992-4fd8-9223-041dce1f4fa8 received11:01:46Z.
+Test was battery-powered; phone state2 and protectedData=false during capture.
+At10:41:25Z action1 sequence0006 initiated capture;10:41:28Z frames confirmed.
+At10:41:36Z action2 sequence0008 paused segment1,9.2725seconds.
+At10:41:40Z action2 sequence000a resumed capture;10:41:42Z frames confirmed.
+At10:41:49Z action3 sequence000c ended/sent; two segments persisted,total17.6s,
+server accepted message0103c1c8-4b6e-4c8b-b90e-2bb08d7fa140 same second.
+ACK write callbacks show error=nil. Phone-side ATT completion does not by itself
+prove application-level ACK acceptance or physical motor action on the watch.
+Historical watch ACK/haptic logs were not streamed while USB was unplugged;
+do not present future cumulative sleep snapshots as a per-message haptic trace.
+No new firmware changes or added interaction power lock during this test.
+
+At10:59:30Z phone foreground launch/restoration reread old action3 sequence000c;
+do not count these same-id replay logs as a new user SEND or duplicate upload.
+At11:00:24Z battery94%,4.06V;11:01:24Z USB attached,100%,4.11V. This rapid
+percentage jump is gauge/USB-sensitive evidence: avoid using the charge-attached
+100%value as an interchangeable energy starting point. Future continuation uses
+existing90-to80 and80-to70 windows for comparison, without another firmware change.
+
+Post-test console recovered without reset,logwatch-E8-1-after-gesture-test.log:
+uptime4558489034us,button_irqs16,wake_ready1,candidates61647,below30ms58621,
+positive_exits56859,elapsed1338786890us,max58832us. SDKsuccess56670,reject189.
+Thus positive_exits includes rejected attempts with positive call duration;
+use SDKsuccess for actual successful entry count. Reject189of56859attempts is
+about0.33%,not evidence of lost ACKs; radio/application reliability needs its
+own trace. USB lock cumulative2814972757us makes full-boot SLEEP29% unsuitable
+as battery-only duty. Observations support ongoing real sleep plus working
+phone workflow,not measured net energy saving or zero historical ACK loss.
