@@ -36,7 +36,7 @@ static esp_err_t IRAM_ATTR exited(int64_t actual,void *arg) {
 void watch_sleep_probe_init(void) {
     esp_pm_sleep_cbs_register_config_t config={.enter_cb=entered,.exit_cb=exited};
     esp_err_t rc=esp_pm_light_sleep_register_cbs(&config);
-    ESP_LOGI("relay-sleep-probe","E8.1 diagnostic callbacks=%s tick_hz=%d minimum_sleep_ms=%d",
+    ESP_LOGI("relay-sleep-probe","E8.2 lightweight callbacks=%s tick_hz=%d minimum_sleep_ms=%d",
         esp_err_to_name(rc),CONFIG_FREERTOS_HZ,CONFIG_FREERTOS_IDLE_TIME_BEFORE_SLEEP*portTICK_PERIOD_MS);
 }
 void watch_sleep_probe_dump(void) {
@@ -51,5 +51,7 @@ void watch_sleep_probe_dump(void) {
         (unsigned long)exits,slept,longest);
     /* Do not dump verbose tables when host is absent. Profiling counters stay
      * in RAM for the next connected dump; there is no extra periodic timer. */
+#if CONFIG_PM_PROFILING
     if(usb) esp_pm_dump_locks(stdout);
+#endif
 }

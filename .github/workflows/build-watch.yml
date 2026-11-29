@@ -40,7 +40,7 @@ jobs:
           grep '^CONFIG_FREERTOS_HZ=1000$' sdkconfig
           grep '^CONFIG_FREERTOS_IDLE_TIME_BEFORE_SLEEP=3$' sdkconfig
           grep '^CONFIG_PM_LIGHT_SLEEP_CALLBACKS=y$' sdkconfig
-          grep '^CONFIG_PM_PROFILING=y$' sdkconfig
+          grep '^# CONFIG_PM_PROFILING is not set$' sdkconfig
           grep '^CONFIG_BT_CTRL_MAIN_XTAL_PU_DURING_LIGHT_SLEEP=y$' sdkconfig
           grep '^CONFIG_USJ_NO_AUTO_LS_ON_CONNECTION=y$' sdkconfig
       - uses: actions/upload-artifact@v4
