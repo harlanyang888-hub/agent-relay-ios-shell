@@ -36,7 +36,27 @@ Application size 555168 bytes; SHA256
 5530be93afaa62a0f88f7bb7d515957a03eb646bc470e6809d0158a4a90b4d68.
 Local artifact: `D:/ahk脚本/agent-relay-ios-shell-builds/esp32-watch-b1c8634`.
 
-Deployment: pending USB connection. No serial port was detected during preparation.
-Physical watch remains E4 until a confirmed flash is recorded. No physical audit
-or recording-chain test has been performed on this diagnostic candidate. Do not
-count this as a new battery test or claim a runtime improvement.
+Deployment: flashed via COM4 after the phone report showed recording=false.
+All three written regions passed hash verification; NVS was retained. A serial
+reset captured the startup audit in
+`D:/ahk脚本/agent-relay-ios-shell-builds/watch-power-audit-b1c8634.log`.
+Physical watch now runs the E4-based diagnostic b1c8634, not the unchanged E4 image.
+
+Observed readback:
+- PMIC before and after identical: 80=0f,81=00,90=ff,91=01.
+- ES8311 identity matched 8311; 00=1f,01=00,0d=fc,0e=6a,12=02,13=40.
+  Clock-enable register is zero and analog power settings match reset defaults.
+  This does not establish zero current, but contradicts treating it as an active
+  recording codec drawing its operating current.
+- Address 40 (identity still unverified): 01=20,06=00,08=10,40=80,
+  41=71,42=71,47..4a=00,4b=ff,4c=ff. Retain raw values; do not infer a safe
+  shutdown sequence or a measured current saving.
+- Normal battery sample valid, USB charging, 61%, 4054 mV.
+- Encrypted/bonded/subscribed link restored around 1.06 seconds after boot;
+  phone reply result=0 followed. This is connection evidence, not a complete
+  physical recording-chain validation.
+
+No rail or codec configuration was changed. No recording gesture test has yet
+been performed on this diagnostic candidate. Do not count this as a new battery
+test or claim a runtime improvement. Further optimization must use the observed
+states rather than assuming all powered peripherals are active.
