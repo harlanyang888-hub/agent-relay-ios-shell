@@ -1,4 +1,5 @@
 #include "watch_battery.h"
+#include "watch_power_audit.h"
 #include <string.h>
 #include "driver/i2c_master.h"
 #include "freertos/FreeRTOS.h"
@@ -41,6 +42,7 @@ static void battery_task(void *arg) {
         i2c_device_config_t device={.dev_addr_length=I2C_ADDR_BIT_LEN_7,.device_address=0x34,.scl_speed_hz=100000};
         rc=i2c_master_bus_add_device(bus,&device,&pmic);
     }
+    if(rc==ESP_OK) watch_power_audit(bus,pmic);
     // Read-only telemetry: never copy example charger/rail configuration.
     int64_t last_sample=0;
     for(;;) {
