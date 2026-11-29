@@ -24,6 +24,7 @@
 #include "watch_wake.h"
 #include "watch_wait_policy.h"
 #include "watch_sleep_probe.h"
+#include "watch_ble_power.h"
 
 // All BLE callbacks enqueue events. Only the application task owns recording state.
 #define UUID(x) BLE_UUID128_INIT(0x80,0x81,0x4b,0xa3,0xf2,0x73,0xd5,0xa2,0x93,0x4e,0x44,0x6b,x,0x02,0xd7,0xa8)
@@ -135,7 +136,7 @@ static int gap_event(struct ble_gap_event *event,void *arg) {
     case BLE_GAP_EVENT_CONN_UPDATE: {
         struct ble_gap_conn_desc timing;
         if(ble_gap_conn_find(event->conn_update.conn_handle,&timing)==0)
-            ESP_LOGI(TAG,"BLE timing updated interval_units_1.25ms=%u latency=%u supervision_units10ms=%u",timing.conn_itvl,timing.conn_latency,timing.supervision_timeout);
+            ESP_LOGI(TAG,"BLE timing updated status=%d interval_units_1.25ms=%u latency=%u supervision_units10ms=%u",event->conn_update.status,timing.conn_itvl,timing.conn_latency,timing.supervision_timeout);
         break;
     }
     case BLE_GAP_EVENT_DISCONNECT:
@@ -244,6 +245,7 @@ void app_main(void) {
     ble_npl_event_init(&reset_pair_event,reset_conflicting_pair,NULL);
     watch_state state;watch_init(&state,esp_random());button boot={0},power={0};
     watch_link_state link;watch_link_init(&link);
+    watch_ble_power ble_power;watch_ble_power_init(&ble_power);
     bool conflicting_pair=false,reset_requested=false;
     uint64_t retry_at=0,sync_at=0,gesture_deadline=0;
     int deferred_gesture=-1;
@@ -260,10 +262,12 @@ void app_main(void) {
                 struct ble_gap_conn_desc desc;
                 bool encrypted=ble_gap_conn_find(event.handle,&desc)==0 && desc.sec_state.encrypted;
                 watch_link_up(&link,event.handle,encrypted);
+                watch_ble_power_connected(&ble_power,event.handle,now);
                 conflicting_pair=false;sync_at=0;watch_disconnected(&state);
                 ESP_LOGI(TAG,"application link ready handle=%u encrypted=%d subscribed=%d",link.handle,link.secure,link.subscribed);
             }
             else if(event.kind==LINK_DOWN) {
+                watch_ble_power_disconnected(&ble_power,event.handle);
                 if(watch_link_down(&link,event.handle)) {conflicting_pair=false;deferred_gesture=-1;sync_at=0;watch_disconnected(&state);}
             }
             else {
@@ -336,6 +340,25 @@ void app_main(void) {
         if(link.secure && link.subscribed && state.pending && now>=retry_at) {transmit(&state,link.handle);retry_at=now+1000;}
         uint32_t wait_ms=watch_wait_ms(boot.raw,boot.stable,power.raw,power.stable,state.pending,
             deferred_gesture>=0,link.secure && link.subscribed && sync_at!=UINT64_MAX);
+        /* Optional negotiation comes after command forwarding/retries. The
+         * existing fast path never waits for the request or its completion. */
+        bool power_idle=wait_ms>10 && state.ready && !conflicting_pair &&
+            (state.capture==WATCH_IDLE || state.capture==WATCH_PAUSED);
+        if(watch_ble_power_claim(&ble_power,link.handle,link.secure,link.subscribed,power_idle,now)) {
+            struct ble_gap_conn_desc current;
+            int lookup=ble_gap_conn_find(link.handle,&current);
+            if(lookup!=0) ESP_LOGW(TAG,"E9 BLE power skipped lookup=%d; command link unchanged",lookup);
+            else if(watch_ble_power_matches(current.conn_itvl,current.conn_latency,current.supervision_timeout))
+                ESP_LOGI(TAG,"E9 BLE power already within target; no negotiation");
+            else {
+                struct ble_gap_upd_params params={.itvl_min=WATCH_BLE_INTERVAL_MIN,
+                    .itvl_max=WATCH_BLE_INTERVAL_MAX,.latency=WATCH_BLE_LATENCY,
+                    .supervision_timeout=WATCH_BLE_SUPERVISION,.min_ce_len=0,.max_ce_len=0};
+                int update=ble_gap_update_params(link.handle,&params);
+                ESP_LOGI(TAG,"E9 BLE power request rc=%d target=30-45ms latency=1 supervision=2000ms previous=%u/%u/%u; no application retry",
+                    update,current.conn_itvl,current.conn_latency,current.supervision_timeout);
+            }
+        }
         watch_wake_wait(boot.raw,power.raw,wait_ms);
     }
 }

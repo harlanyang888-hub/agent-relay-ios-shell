@@ -64,3 +64,20 @@ claim this scheme satisfies unchanged speed; reconsider before deployment.
 References inspected:
 - https://developer.apple.com/library/archive/qa/qa1931/index.html
 - https://mynewt.apache.org/master/network/ble_hs/ble_gap.html
+
+## Implementation prepared
+
+watch_ble_power.h contains a pure per-connection one-shot policy and compile-time
+parameter-bound checks. Main loop invokes it after gesture forwarding/retries,
+only with existing wait policy idle,known idle/paused capture,no pairing conflict,
+secure/subscribed link and confirmed state. Requires30second connection settling
+and10seconds continuously eligible idle; busy cycles postpone only negotiation.
+Current descriptor matching target avoids negotiation. Failure/central rejection
+does not terminate the connection or schedule an application retry. Actual GAP
+update logs include completion status and descriptor parameters,not just API rc.
+
+Restore PM_PROFILING=y to E8.1 comparison settings; keep all other E8.1 power
+settings,protocol and application wait policy. E8.2 small-yield cleanup is deferred.
+New host test covers all secure/subscribed/idle combinations,deadline boundaries,
+busy interruption,one-shot outcomes,stale disconnect,handle reuse,large uptime
+and descriptor envelope. Full build/physical deployment still pending here.
