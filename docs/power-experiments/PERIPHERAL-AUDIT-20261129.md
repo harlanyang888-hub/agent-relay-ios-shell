@@ -28,6 +28,15 @@ Primary references:
 - https://files.waveshare.com/wiki/common/ES7210-datasheet.pdf
 - https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06
 
-Deployment: pending USB connection and successful firmware build. Physical watch
-remains E4 until a confirmed flash is recorded. Do not count this as a new battery
-test or claim a runtime improvement.
+Validation: firmware commit b1c863429a910537d70af90798fd713b8aaed1be;
+GitHub Actions run 46218339286 passed protocol failure recovery, battery access
+checks and the full ESP-IDF build, including E4 power configuration assertions.
+The eight frozen iOS control files also match the 52 baseline.
+Application size 555168 bytes; SHA256
+5530be93afaa62a0f88f7bb7d515957a03eb646bc470e6809d0158a4a90b4d68.
+Local artifact: `D:/ahk脚本/agent-relay-ios-shell-builds/esp32-watch-b1c8634`.
+
+Deployment: pending USB connection. No serial port was detected during preparation.
+Physical watch remains E4 until a confirmed flash is recorded. No physical audit
+or recording-chain test has been performed on this diagnostic candidate. Do not
+count this as a new battery test or claim a runtime improvement.
