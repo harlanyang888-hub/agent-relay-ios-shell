@@ -22,6 +22,7 @@ static bool snapshot(i2c_master_dev_handle_t device, const char *name,
 }
 
 static bool adc_read(void *ctx,uint8_t reg,uint8_t *value) {
+    *value=0;
     esp_err_t rc=i2c_master_transmit_receive((i2c_master_dev_handle_t)ctx,&reg,1,value,1,20);
     ESP_LOGI("relay-adc","read reg=%02x value=%02x rc=%s",reg,*value,esp_err_to_name(rc));
     return rc==ESP_OK;
