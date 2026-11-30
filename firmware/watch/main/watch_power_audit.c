@@ -2,6 +2,7 @@
 #include "watch_adc_standby.h"
 #include "watch_idle_rails.h"
 #include "watch_display_sleep.h"
+#include "watch_touch_power.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -97,5 +98,6 @@ void watch_power_audit(i2c_master_bus_handle_t bus, i2c_master_dev_handle_t pmic
     ESP_LOGW("relay-power-audit","E7 unused rails result=%d (0=applied 1=already 2=skipped 3=rolled-back 4=RESTORE-FAILED)",result);
     snapshot(pmic,"PMIC-after",rails,sizeof(rails));
     watch_display_sleep();
+    watch_touch_power(bus,pmic);
     ESP_LOGI("relay-power-audit","E7 startup power configuration finished; normal battery telemetry continues");
 }

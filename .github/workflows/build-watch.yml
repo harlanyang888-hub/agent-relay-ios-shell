@@ -24,6 +24,8 @@ jobs:
           /tmp/wait-policy-test
           gcc -std=c11 -Wall -Wextra -Werror firmware/watch/tests/ble_power_test.c -Ifirmware/watch/main -o /tmp/ble-power-test
           /tmp/ble-power-test
+          gcc -std=c11 -Wall -Wextra -Werror firmware/watch/main/watch_touch_standby.c firmware/watch/tests/touch_standby_test.c -Ifirmware/watch/main -o /tmp/touch-standby-test
+          /tmp/touch-standby-test
           python3 tools/test_watch_wake.py
       - name: Build ESP32-S3
         shell: bash
