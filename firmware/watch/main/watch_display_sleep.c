@@ -6,7 +6,9 @@
 #include "freertos/task.h"
 
 /* Vendor board pin_config.h and Arduino_CO5300::displayOff():
- * DISP OFF (28), delay, SLEEP IN (10), delay. No panel initialization,
+ * DISP OFF (28), delay, SLEEP IN (10), delay; E10 adds documented
+ * DSTBON(4F,01), available in Sleep In (CO5300 datasheet section7.5.37).
+ * Exit requires panel RESX; no reset-low hold, panel initialization,
  * reset pulse, framebuffer, supply cut or GPIO shared with buttons/BLE. */
 void watch_display_sleep(void) {
     const spi_bus_config_t bus={.mosi_io_num=4,.miso_io_num=5,.sclk_io_num=11,
@@ -34,6 +36,15 @@ void watch_display_sleep(void) {
                 ESP_LOGI("relay-display","command=%02x transfer=%s (panel state not read back)",commands[i],esp_err_to_name(rc));
                 if(rc!=ESP_OK) break;
                 vTaskDelay(pdMS_TO_TICKS(120));
+            }
+            if(rc==ESP_OK) {
+                const uint8_t deep_standby=1;
+                spi_transaction_t transaction={.cmd=0x02,.addr=0x4f00,
+                    .flags=SPI_TRANS_MULTILINE_CMD|SPI_TRANS_MULTILINE_ADDR,
+                    .length=8,.tx_buffer=&deep_standby};
+                rc=spi_device_polling_transmit(panel,&transaction);
+                ESP_LOGI("relay-display","E10 deep standby command=4f parameter=01 transfer=%s (current/state not attested)",esp_err_to_name(rc));
+                vTaskDelay(pdMS_TO_TICKS(10));
             }
         }
         spi_bus_remove_device(panel);

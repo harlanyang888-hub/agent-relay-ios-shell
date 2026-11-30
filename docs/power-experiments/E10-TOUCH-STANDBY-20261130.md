@@ -11,6 +11,16 @@ DSI_PWR_EN throughR10,not an independently isolated full-panel supply. Do not
 cut main3.3V or equateALDO2off with whole-panel poweroff. Keep existing panel
 sequence; this candidate does not claim a second display-off saving.
 
+Further primary-source review found CO5300 section7.5.37 DSTBON(4Fh),parameter
+DSTB=1,explicitly available in Sleep In. Before any physical E10 flash,extend
+the candidate to send4F/01 only after both existing28/10 transfers succeed.
+This requests a deeper panel standby rather than merely repeating display-off.
+No full initialization,sleep-out,display-on,reset pulse or supply cut; leave
+panelRESX high/CS inactive. Datasheet exit requiresRESX low>3ms; current firmware
+does not use the screen,so no wake path is introduced. A future display feature
+must explicitly reset/reinitialize. Transfer success is not current/state proof.
+The prior paragraph describes the retained base sequence,not final E10 additions.
+
 FT3168 atI2C38 sharesSDA15/SCL14; dedicatedTP_RESET=GPIO9,INT=GPIO38.
 Vendor Arduino_FT3x68 definesA0deviceID03 forFT3168,A5power modes0/1/2/3,
 hibernate3. Datasheet lists typical active1.5mA,monitor30uA,sleep10uA at2.8V/
@@ -35,6 +45,7 @@ shared-bus recovery failures. Physical outcome and any gain not established yet.
 
 Primary sources inspected:
 - https://files.waveshare.com/wiki/common/FT3168.pdf sections2.2/2.3/3.2/3.4
+- https://files.waveshare.com/wiki/common/CO5300_Datasheet_V0.00.pdf section7.5.37
 - https://files.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06/ESP32-S3-Touch-AMOLED-2.06.pdf
 - https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06/blob/main/examples/arduino/libraries/Arduino_DriveBus/src/touch_chip/Arduino_FT3x68.h
 - https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06/blob/main/examples/arduino/libraries/Arduino_DriveBus/src/touch_chip/Arduino_FT3x68.cpp
