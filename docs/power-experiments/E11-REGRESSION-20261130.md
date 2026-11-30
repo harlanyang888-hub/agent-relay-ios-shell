@@ -35,3 +35,19 @@ any reflash. USB itself blocks subsequent sleep; inspect accumulated preplug
 counters, not just instantaneous lock state. Rollback target if needed is
 original E9 13196b7 (retain BLE gain), not pre-BLE E8.1. External retained
 power state requires explicit restoration/power-cycle assessment.
+
+## Live capture and rollback
+
+USB reattached; read without --reset, with DTR only,65s capture saved to
+watch-E11-regression-live-20261130.log. Uptime5743906225us: successful
+Light Sleep66353, rejected78; PM SLEEP4642951854us (~80% of boot time),
+USB no-sleep lock424523012us (~8%, includes post-test charging); I2C lock
+372616us total, inactive. Thus total Light Sleep failure and persistent I2C
+lock are not supported. Counters are cumulative, not a precise discharge-only
+measurement; no historical BLE timing change log in this short capture.
+
+After preserving evidence, restored original E9 artifact13196b7/CI46279629061,
+all flash hashes verified, NVS kept. Phone report92625f78-d8ae-43b1-b423-f64ff1d0970c
+recording=false. Boot log watch-E9-restored-after-regression-20261130.log:
+encrypted/bonded/subscribed1051ms, phone snapshot1831ms. Full external-chip
+power-cycle requested before drawing conclusions about restored power draw.
