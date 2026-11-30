@@ -37,6 +37,7 @@ static bool reset_touch(void *arg) {
     vTaskDelay(pdMS_TO_TICKS(4));
     if(gpio_set_level(GPIO_NUM_9,1)!=ESP_OK) return false;
     vTaskDelay(pdMS_TO_TICKS(71));
+    ESP_LOGI("relay-touch","E11 dedicated GPIO9 reset completed; low>=3ms startup>=70ms");
     return true;
 }
 void watch_touch_power(i2c_master_bus_handle_t bus,i2c_master_dev_handle_t pmic) {
@@ -44,7 +45,7 @@ void watch_touch_power(i2c_master_bus_handle_t bus,i2c_master_dev_handle_t pmic)
     i2c_device_config_t config={.dev_addr_length=I2C_ADDR_BIT_LEN_7,.device_address=0x38,.scl_speed_hz=100000};
     esp_err_t rc=i2c_master_bus_add_device(bus,&config,&ctx.touch);
     if(rc!=ESP_OK) {ESP_LOGW("relay-touch","E10 skipped device setup=%s",esp_err_to_name(rc));return;}
-    watch_touch_result result=watch_touch_standby(touch_read,touch_write,pmic_health,reset_touch,settle,&ctx);
-    ESP_LOGI("relay-touch","E10 result=%d (0=skipped 1=already 2=mode-latched 3=request-unconfirmed 4=not-latched 5=write-failed 6=recovered 7=RECOVERY-FAILED); current not measured",result);
+    watch_touch_result result=watch_touch_standby(touch_read,touch_write,pmic_health,reset_touch,settle,&ctx,true);
+    ESP_LOGI("relay-touch","E11 result=%d (0=skipped 1=already 2=mode-latched 3=request-unconfirmed 4=not-latched 5=write-failed 6=recovered 7=RECOVERY-FAILED); current not measured",result);
     i2c_master_bus_rm_device(ctx.touch);
 }

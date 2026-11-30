@@ -12,4 +12,4 @@ typedef enum {
     TOUCH_STANDBY_WRITE_FAILED,TOUCH_STANDBY_RECOVERED,TOUCH_STANDBY_RECOVERY_FAILED
 } watch_touch_result;
 watch_touch_result watch_touch_standby(watch_touch_read_fn read,watch_touch_write_fn write,
-    watch_touch_health_fn health,watch_touch_reset_fn reset,watch_touch_wait_fn wait,void *ctx);
+    watch_touch_health_fn health,watch_touch_reset_fn reset,watch_touch_wait_fn wait,void *ctx,bool reset_before_probe);

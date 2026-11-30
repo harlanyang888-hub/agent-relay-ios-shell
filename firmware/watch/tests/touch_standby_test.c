@@ -22,7 +22,8 @@ static bool wr(void *arg,uint8_t reg,uint8_t value) {
 static bool healthy(void *arg) {mock *m=arg;return !(m->health_fail_mask&(1u<<m->healths++));}
 static bool reset(void *arg) {mock *m=arg;++m->resets;return !m->reset_fail;}
 static void wait(void *arg) {++((mock*)arg)->waits;}
-static watch_touch_result run(mock *m) {return watch_touch_standby(rd,wr,healthy,reset,wait,m);}
+static watch_touch_result run(mock *m) {return watch_touch_standby(rd,wr,healthy,reset,wait,m,false);}
+static watch_touch_result startup(mock *m) {return watch_touch_standby(rd,wr,healthy,reset,wait,m,true);}
 static mock base(void) {return (mock){.id=3,.after=3};}
 int main(void) {
     mock m=base();assert(run(&m)==TOUCH_STANDBY_LATCHED);
@@ -54,5 +55,12 @@ int main(void) {
     m=base();m.health_fail_mask=2;m.read_fail=4;assert(run(&m)==TOUCH_STANDBY_RECOVERY_FAILED);
     m=base();m.health_fail_mask=2;m.write_fail=2;assert(run(&m)==TOUCH_STANDBY_RECOVERY_FAILED);
     m=base();m.health_fail_mask=10;assert(run(&m)==TOUCH_STANDBY_RECOVERY_FAILED);
+    m=base();assert(startup(&m)==TOUCH_STANDBY_LATCHED && m.resets==1 && m.writes==1);
+    m=base();m.reset_fail=true;assert(startup(&m)==TOUCH_STANDBY_RECOVERY_FAILED && m.resets==1 && !m.reads && !m.writes);
+    m=base();m.health_fail_mask=1;assert(startup(&m)==TOUCH_STANDBY_SKIPPED && !m.resets);
+    m=base();m.read_fail=1;assert(startup(&m)==TOUCH_STANDBY_SKIPPED && m.resets==1 && !m.writes);
+    m=base();m.id=4;assert(startup(&m)==TOUCH_STANDBY_SKIPPED && m.resets==1 && !m.writes);
+    m=base();m.read_fail=3;assert(startup(&m)==TOUCH_STANDBY_UNCONFIRMED && m.resets==1);
+    m=base();m.health_fail_mask=2;assert(startup(&m)==TOUCH_STANDBY_RECOVERED && m.resets==2);
     puts("Touch standby: identity guard, already asleep, ignored command, sleep NACK, every read/write failure and bounded shared-bus recovery passed");
 }

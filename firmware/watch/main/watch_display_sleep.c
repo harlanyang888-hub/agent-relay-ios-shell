@@ -1,4 +1,5 @@
 #include "watch_display_sleep.h"
+#include "watch_display_park.h"
 #include "driver/spi_master.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
@@ -47,12 +48,12 @@ void watch_display_sleep(void) {
                 vTaskDelay(pdMS_TO_TICKS(10));
             }
         }
-        spi_bus_remove_device(panel);
+        esp_err_t detach=spi_bus_remove_device(panel);
+        if(detach!=ESP_OK) {ESP_LOGW("relay-display","device detach failed=%s; do not repurpose owned pins",esp_err_to_name(detach));return;}
     }
-    spi_bus_free(SPI2_HOST);
-    /* Keep CS inactive after detaching the bus to avoid floating selection. */
-    gpio_set_level(GPIO_NUM_12,1);
-    gpio_config_t cs={.pin_bit_mask=1ULL<<12,.mode=GPIO_MODE_OUTPUT};
-    gpio_config(&cs);
+    esp_err_t detach=spi_bus_free(SPI2_HOST);
+    if(detach!=ESP_OK) {ESP_LOGW("relay-display","bus detach failed=%s; no pin parking",esp_err_to_name(detach));return;}
+    bool parked=watch_display_park();
+    ESP_LOGI("relay-display","E11 pins parked=%d CS12=high RESET8=high CLK11=low DATA4-7=highZ/weak-down/input-off TE13=input-off; no global hold",parked);
     if(rc!=ESP_OK) ESP_LOGW("relay-display","sleep sequence incomplete=%s",esp_err_to_name(rc));
 }

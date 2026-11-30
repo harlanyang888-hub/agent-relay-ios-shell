@@ -97,7 +97,7 @@ void watch_power_audit(i2c_master_bus_handle_t bus, i2c_master_dev_handle_t pmic
     watch_rail_result result=watch_idle_rails(adc_read,adc_write,pmic);
     ESP_LOGW("relay-power-audit","E7 unused rails result=%d (0=applied 1=already 2=skipped 3=rolled-back 4=RESTORE-FAILED)",result);
     snapshot(pmic,"PMIC-after",rails,sizeof(rails));
-    watch_display_sleep();
     watch_touch_power(bus,pmic);
+    watch_display_sleep();
     ESP_LOGI("relay-power-audit","E7 startup power configuration finished; normal battery telemetry continues");
 }

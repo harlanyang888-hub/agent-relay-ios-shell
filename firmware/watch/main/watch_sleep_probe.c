@@ -36,7 +36,7 @@ static esp_err_t IRAM_ATTR exited(int64_t actual,void *arg) {
 void watch_sleep_probe_init(void) {
     esp_pm_sleep_cbs_register_config_t config={.enter_cb=entered,.exit_cb=exited};
     esp_err_t rc=esp_pm_light_sleep_register_cbs(&config);
-    ESP_LOGI("relay-sleep-probe","E10 touch standby with E9 BLE callbacks=%s tick_hz=%d minimum_sleep_ms=%d",
+    ESP_LOGI("relay-sleep-probe","E11 touch reset/display parking E9 BLE callbacks=%s tick_hz=%d minimum_sleep_ms=%d",
         esp_err_to_name(rc),CONFIG_FREERTOS_HZ,CONFIG_FREERTOS_IDLE_TIME_BEFORE_SLEEP*portTICK_PERIOD_MS);
 }
 void watch_sleep_probe_dump(void) {
