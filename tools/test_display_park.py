@@ -20,6 +20,7 @@ typedef struct {uint64_t pin_bit_mask; int mode,pull_up_en,pull_down_en,intr_typ
 #define GPIO_NUM_8 8
 #define GPIO_NUM_11 11
 #define GPIO_NUM_12 12
+#define GPIO_NUM_13 13
 int gpio_set_level(int,int);
 int gpio_config(const gpio_config_t*);
 int gpio_sleep_sel_dis(int);
