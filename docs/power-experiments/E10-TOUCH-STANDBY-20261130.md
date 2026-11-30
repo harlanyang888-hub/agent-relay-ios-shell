@@ -20,6 +20,10 @@ panelRESX high/CS inactive. Datasheet exit requiresRESX low>3ms; current firmwar
 does not use the screen,so no wake path is introduced. A future display feature
 must explicitly reset/reinitialize. Transfer success is not current/state proof.
 The prior paragraph describes the retained base sequence,not final E10 additions.
+Peripheral state can survive an ESP-only reset/reflash. A later E10→E9 controlled
+comparison requires a genuine peripheral power cycle or documented separate
+panel/touch reset; simply flashing E9 does not prove the external chips left
+deep standby/hibernate. Do not confuse source rollback with physical state rollback.
 
 FT3168 atI2C38 sharesSDA15/SCL14; dedicatedTP_RESET=GPIO9,INT=GPIO38.
 Vendor Arduino_FT3x68 definesA0deviceID03 forFT3168,A5power modes0/1/2/3,
