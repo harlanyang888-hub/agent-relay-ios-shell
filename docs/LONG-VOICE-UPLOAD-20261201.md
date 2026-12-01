@@ -42,3 +42,19 @@ Phone harness: retained 3 MB file after timeout, retry with unchanged ID and
 legacy uncertain recovery. Existing recording lifecycle checks remain required.
 iOS background-session execution requires a signed-device smoke check after
 install; headless tests cannot validate iOS scheduling.
+
+## Release evidence
+
+- Phone source: `4124c1723ec025e29c65a9cdd8dd378798d99233`.
+- CI build `46605527972` and lifecycle check `46605507936` succeeded. Includes
+  the new phone delivery harness and existing production recording controllers.
+- Gateway `ef2d11469fa826d223088a618da5dd0131919cbc` passed the full Ubuntu
+  lint/typecheck/test/build pipeline and activated on December 1 at 16:20 CST.
+  Only the changed gateway restarted. Readiness, authenticated capabilities and
+  receipt lookup were verified on the running service.
+- IPA: `AgentRelay-Watch-ASK-1.0.54-56.ipa`, 576285 bytes;
+  SHA-256 `2b73c71655a9b8f12cfa53e66287acfa6d0a7d80f79becfdc814ad392096a761`.
+  ZIP integrity, application version, ASK mode and background modes verified.
+- Original phone recording still needs the user's retry after an in-place app
+  update; neither its delivery nor iOS background scheduling is claimed as
+  device-verified at release time. Do not uninstall or clear app data.
