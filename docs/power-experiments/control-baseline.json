@@ -11,10 +11,10 @@
     "AgentRelay/WatchWire.swift": "2c8f3e413d5e66122677d1123a4c753040c033584227c811dac82bd6a4a31250",
     "AgentRelay/WebViewController.swift": "52293579acd99d3d92cf473e3608cfadd62c0bfd9c562d2a8dc64b8c3d32e692"
   },
-  "deliveryFixVersion": "1.0.54 (56); see docs/LONG-VOICE-UPLOAD-20261201.md",
+  "deliveryFixVersion": "1.0.55 (57); see docs/LONG-VOICE-UPLOAD-20261201.md",
   "deliveryFixSha256LF": {
     "AgentRelay/AppDelegate.swift": "43ee4dbecf8e9cdf2c1697fd2a47b3f45ce05a787ecebd069e3ebd0f49b31ec7",
     "AgentRelay/DeviceDiagnostics.swift": "121c92ed7f2bf9354c544b0285a8b8ab87b75b9b34c6fc1999a4018b931fc73d",
-    "AgentRelay/WatchVoiceSession.swift": "42bb9d0aa882881db9ef5e1570d672c41acea6cba73cf7a7c539d62b60a1027c"
+    "AgentRelay/WatchVoiceSession.swift": "9171ba207be33e265ddacf2f83b849887f7e0d74cdaea9a3a63ad17b3e70d0d6"
   }
 }

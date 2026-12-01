@@ -46,6 +46,8 @@ final class WatchVoiceSession {
     private var endAfterFinalizing = false
     private var endAfterSaveRequest: WatchRequest?
     private var uploading = false
+    private var verifyingReceipts = Set<String>()
+    private var receiptChecks: [String: Date] = [:]
     #if !RELAY_HEADLESS_TEST
     private var restoringUploads = true
     private var completedDuringRestore = Set<String>()
@@ -522,6 +524,13 @@ final class WatchVoiceSession {
         #if !RELAY_HEADLESS_TEST
         guard !restoringUploads else { return }
         #endif
+        if storageReady {
+            for delivery in journal.deliveries where delivery.state == "uncertain" && delivery.idempotent == true && delivery.endpoint == WearableService.shared.gatewayBaseURL {
+                if Date().timeIntervalSince(receiptChecks[delivery.id] ?? .distantPast) >= 30 {
+                    verifyDeliveryReceipt(delivery.id)
+                }
+            }
+        }
         guard storageReady, !uploading, let delivery = nextDelivery else { return }
         guard delivery.endpoint == WearableService.shared.gatewayBaseURL else {
             lastError = "待发录音属于原网关，请切回原网关后发送"; return
@@ -614,7 +623,7 @@ final class WatchVoiceSession {
         let status = (response as? HTTPURLResponse)?.statusCode ?? -1
         let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
         let network = error.map { "\(($0 as NSError).domain):\(($0 as NSError).code)" } ?? "none"
-        log("上传完成 requestId=\(id) HTTP=\(status) network=\(network) server=\(json?["error"] as? String ?? "none")")
+        log("上传完成 requestId=\(id) HTTP=\(status) network=\(network) responseBytes=\(data?.count ?? 0) json=\(json != nil) server=\(json?["error"] as? String ?? "none")")
         let receiptMatches = !idempotent || (json?["idempotentUpload"] as? Bool == true && json?["requestId"] as? String == delivery.id && (json?["messageId"] as? String == delivery.id || (delivery.recoverLegacyUpload == true && json?["recoveredLegacyUpload"] as? Bool == true)))
         if error == nil, (200...299).contains(status), receiptMatches, json?["ok"] as? Bool == true,
            let conversation = json?["conversationId"] as? String, !conversation.isEmpty,
@@ -644,6 +653,10 @@ final class WatchVoiceSession {
             log(lastError!)
         }
         do { try save() } catch { storageReady = false; log("保存发送结果失败：\(error)") }
+        if storageReady, idempotent, (200...299).contains(status), !receiptMatches {
+            log("上传已返回成功；自动核对持久回执 requestId=\(id)")
+            verifyDeliveryReceipt(id)
+        }
         if nextDelivery?.id != delivery.id { flushDeliveries() }
     }
     private enum WatchFailure: Error { case storage, audio }
@@ -674,16 +687,21 @@ final class WatchVoiceSession {
         retryAttempt = 0; flushDeliveries()
     }
     func verifyDeliveryReceipt(_ id: String) {
+        guard !verifyingReceipts.contains(id) else { return }
         guard let delivery = journal.deliveries.first(where: { $0.id == id }),
               let cookie = WearableService.shared.authCookie, !cookie.isEmpty,
               let url = URL(string: delivery.endpoint + "/api/wearable/voice-receipts/" + id) else {
             lastError = "请先登录，再核对服务端回执"; return
         }
         var request = URLRequest(url: url); request.timeoutInterval = 10
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue(cookie, forHTTPHeaderField: "Cookie")
         request.setValue(delivery.endpoint, forHTTPHeaderField: "Origin")
+        verifyingReceipts.insert(id)
+        receiptChecks[id] = Date()
         URLSession.shared.dataTask(with: request) { data, response, error in
             DispatchQueue.main.async {
+                self.verifyingReceipts.remove(id)
                 let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
                 let receipt = json?["receipt"] as? [String: Any]
                 guard error == nil, (response as? HTTPURLResponse)?.statusCode == 200,

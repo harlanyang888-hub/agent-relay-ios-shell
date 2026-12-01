@@ -6,6 +6,8 @@ final class UploadProtocol: URLProtocol {
     static var posts = 0
     static var ids: [String] = []
     static var legacy: [Bool] = []
+    static var receiptID = ""
+    static var receiptReads = 0
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "voice-upload.test" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -14,10 +16,16 @@ final class UploadProtocol: URLProtocol {
         if path == "/api/bootstrap" { response = ["ok": true] }
         else if path.hasSuffix("voice-capabilities") {
             response = ["version": 1, "idempotentUploads": true, "legacyReconciliation": true]
+        } else if path.contains("/voice-receipts/") {
+            Self.receiptReads += 1
+            response = ["requestId": Self.receiptID, "state": "complete", "receipt": [
+                "ok": true, "idempotentUpload": true, "requestId": Self.receiptID,
+                "messageId": Self.receiptID, "conversationId": "accepted-conversation"]]
         } else if path == "/api/shortcuts/voice" {
             Self.posts += 1
             let id = request.value(forHTTPHeaderField: "Idempotency-Key")!
             Self.ids.append(id)
+            Self.receiptID = id
             let body = request.httpBody.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
             Self.legacy.append(body?["recoverLegacyUpload"] as? Bool == true)
             if Self.mode == "timeout" {
@@ -29,7 +37,9 @@ final class UploadProtocol: URLProtocol {
         }
         let http = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
         client?.urlProtocol(self, didReceive: http, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: try! JSONSerialization.data(withJSONObject: response))
+        if !(Self.mode == "empty-response" && path == "/api/shortcuts/voice") {
+            client?.urlProtocol(self, didLoad: try! JSONSerialization.data(withJSONObject: response))
+        }
         client?.urlProtocolDidFinishLoading(self)
     }
     override func stopLoading() {}
@@ -88,6 +98,27 @@ final class UploadProtocol: URLProtocol {
         try await waitFor { try state() == nil }
         precondition(UploadProtocol.legacy.last == true)
         precondition(legacy.pendingDeliveryCount == 0)
+        // A completed background transfer can lack a usable response body. The
+        // durable receipt must clear the outbox without sending the audio twice.
+        WearableService.shared.authCookie = nil
+        try writeJournal(state: "pending", idempotent: true)
+        let missingBody = WatchVoiceSession(storageRoot: root)
+        UploadProtocol.mode = "empty-response"
+        let before = UploadProtocol.posts
+        WearableService.shared.authCookie = "test-only"
+        missingBody.flushDeliveries()
+        try await waitFor { try state() == nil }
+        precondition(UploadProtocol.posts == before + 1)
+        precondition(UploadProtocol.receiptReads == 1)
+        // Existing uncertain rows from build 56 reconcile on app activation.
+        WearableService.shared.authCookie = nil
+        try writeJournal(state: "uncertain", idempotent: true)
+        let restored = WatchVoiceSession(storageRoot: root)
+        WearableService.shared.authCookie = "test-only"
+        restored.flushDeliveries()
+        try await waitFor { try state() == nil }
+        precondition(UploadProtocol.posts == before + 1)
+        precondition(UploadProtocol.receiptReads == 2)
         print("Passed: 3 MB timeout retains file; retry preserves ID; legacy uncertain upload reconciles and clears")
     }
 }

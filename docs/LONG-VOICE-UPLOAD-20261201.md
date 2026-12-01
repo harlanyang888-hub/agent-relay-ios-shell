@@ -1,5 +1,21 @@
 # Long recording delivery repair — 1.0.54 (56)
 
+## Follow-up: accepted upload remained pending — 1.0.55 (57)
+
+Report `24e05072-cecd-417e-a9a0-22bfb161eb1b` shows request
+`EE248EA8-6491-4CA2-AA91-3D1F76006690` completing twice with HTTP 200,
+followed by an unconfirmed-result state. A live authenticated receipt lookup
+confirms state complete, the same message ID, and conversation
+`ec3f5f22-91a2-4386-94e8-460ffe28b5f4`. Repeated upload reused the receipt.
+The direct response was not accepted by the phone; the report did not include
+response byte counts, so it cannot establish whether the body was absent or
+invalid. Add bounded response diagnostics, automatic durable receipt lookup
+after an unverified success, and receipt-only recovery of existing uncertain
+idempotent rows on activation/connectivity changes. No audio resend is needed
+for this recovery. Failed lookups retain the file; in-flight lookups are deduped
+and automatic attempts are limited to once per 30 seconds per row. Added tests
+for HTTP 200 with an empty response and persisted uncertain-row recovery.
+
 The 1.0.52 (55) phone recorded 731.8 seconds on December 1. Its upload began at
 07:21:46 UTC; the gateway reported an aborted request / ECONNRESET at 07:22:20.
 The phone used a 30-second request timeout. The gateway capability endpoint was
