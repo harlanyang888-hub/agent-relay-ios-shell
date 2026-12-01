@@ -58,3 +58,8 @@ install; headless tests cannot validate iOS scheduling.
 - Original phone recording still needs the user's retry after an in-place app
   update; neither its delivery nor iOS background scheduling is claimed as
   device-verified at release time. Do not uninstall or clear app data.
+- Gateway follow-up `78355ab687a7caa287dda000fc04c1d21c8e63a2` preserves an
+  existing conversation when an older outbox first acquires a logical-session
+  mapping. Full Ubuntu checks passed on retry (the first run encountered an
+  unrelated external TTS HTTP 429). Authenticated capabilities and receipts
+  returned HTTP 200 after activation. No phone binary change was required.
