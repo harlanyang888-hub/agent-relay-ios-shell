@@ -16,6 +16,12 @@ for this recovery. Failed lookups retain the file; in-flight lookups are deduped
 and automatic attempts are limited to once per 30 seconds per row. Added tests
 for HTTP 200 with an empty response and persisted uncertain-row recovery.
 
+Build `46694310867` and lifecycle/delivery check `46694312302` passed for
+`67c7acc65b40147084f621ec80ccf48f0e412c0b`. IPA 1.0.55 (57), 579779 bytes,
+SHA-256 `69c06ed49442f9024309a7b1f8d502b1d2ea1a6ff027477d17ef8c8f0455a3b5`.
+The old recording is server-confirmed; clearing its phone row after installing
+this follow-up still requires device verification.
+
 The 1.0.52 (55) phone recorded 731.8 seconds on December 1. Its upload began at
 07:21:46 UTC; the gateway reported an aborted request / ECONNRESET at 07:22:20.
 The phone used a 30-second request timeout. The gateway capability endpoint was
