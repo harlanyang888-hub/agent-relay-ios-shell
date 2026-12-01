@@ -974,7 +974,7 @@ final class DeviceDiagnosticsViewController: UIViewController, UITableViewDataSo
     @objc func showVoiceRecovery() {
         guard #available(iOS 17.4, *) else { return }
         let watch = WatchVoiceSession.shared
-        let list = UIAlertController(title: "录音待发箱", message: "待发文件会在网络和登录恢复后继续发送。结果未知的文件只核对回执，不自动重发。", preferredStyle: .actionSheet)
+        let list = UIAlertController(title: "录音待发箱", message: "录音保存在本机，联网后自动补传。", preferredStyle: .actionSheet)
         list.addAction(UIAlertAction(title: "重试待发文件", style: .default) { _ in watch.retryPendingDeliveries() })
         for item in watch.recoveryItems {
             let labels = ["pending": "待发送", "sending": "正在发送", "uncertain": "结果未确认", "needsReview": "需要处理", "unverified": "原始尾段待核对"]
@@ -982,6 +982,9 @@ final class DeviceDiagnosticsViewController: UIViewController, UITableViewDataSo
                 guard let self = self else { return }
                 let actions = UIAlertController(title: "恢复录音", message: item.url.lastPathComponent, preferredStyle: .actionSheet)
                 if item.canVerify {
+                    if ["pending", "uncertain"].contains(item.state) {
+                        actions.addAction(UIAlertAction(title: "重试发送", style: .default) { _ in watch.retryPendingDeliveries(item.id) })
+                    }
                     actions.addAction(UIAlertAction(title: "核对服务器回执", style: .default) { _ in watch.verifyDeliveryReceipt(item.id) })
                 }
                 actions.addAction(UIAlertAction(title: "导出保留的录音文件", style: .default) { _ in

@@ -25,6 +25,7 @@ final class WatchVoiceSession {
         var destination: [String: String]
         var state = "pending"
         var idempotent: Bool? = false
+        var recoverLegacyUpload: Bool?
     }
     private struct Journal: Codable {
         var session: String?
@@ -45,6 +46,10 @@ final class WatchVoiceSession {
     private var endAfterFinalizing = false
     private var endAfterSaveRequest: WatchRequest?
     private var uploading = false
+    #if !RELAY_HEADLESS_TEST
+    private var restoringUploads = true
+    private var completedDuringRestore = Set<String>()
+    #endif
     private var uploadTask: UIBackgroundTaskIdentifier = .invalid
     private var retryWork: DispatchWorkItem?
     private var retryAttempt = 0
@@ -87,6 +92,12 @@ final class WatchVoiceSession {
         directory = (storageRoot ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]).appendingPathComponent("WatchVoice")
         recordings = (storageRoot ?? fm.urls(for: .documentDirectory, in: .userDomainMask)[0]).appendingPathComponent("Recordings")
         recoverStorage()
+        #if !RELAY_HEADLESS_TEST
+        WatchVoiceUploadTransport.shared.completed = { [weak self] id, data, response, error in
+            self?.completeUpload(id, data: data, response: response, error: error)
+        }
+        restoreUploadTasks()
+        #endif
         if journal.draft != nil { attachRecorder() }
         monitor.pathUpdateHandler = { [weak self] path in
             if path.status == .satisfied { DispatchQueue.main.async { self?.flushDeliveries() } }
@@ -99,9 +110,29 @@ final class WatchVoiceSession {
                   !WearableService.shared.isRecording else { return }
             self.recoverStorage()
             if self.storageReady, self.journal.draft != nil { self.attachRecorder() }
+            #if !RELAY_HEADLESS_TEST
+            self.restoreUploadTasks()
+            #endif
             self.flushDeliveries()
         }
     }
+
+    #if !RELAY_HEADLESS_TEST
+    private func restoreUploadTasks() {
+        restoringUploads = true
+        WatchVoiceUploadTransport.shared.restore { [weak self] active in
+            guard let self = self else { return }
+            for i in self.journal.deliveries.indices where self.journal.deliveries[i].state == "sending" && !active.contains(self.journal.deliveries[i].id) {
+                self.journal.deliveries[i].state = self.journal.deliveries[i].idempotent == true ? "pending" : "uncertain"
+            }
+            self.uploading = !active.subtracting(self.completedDuringRestore).isEmpty
+            self.completedDuringRestore.removeAll()
+            self.restoringUploads = false
+            do { try self.save() } catch { self.storageReady = false }
+            self.flushDeliveries()
+        }
+    }
+    #endif
 
     private func recoverStorage() {
         let fm = FileManager.default
@@ -117,9 +148,11 @@ final class WatchVoiceSession {
             }
             let file = directory.appendingPathComponent("journal.json")
             if fm.fileExists(atPath: file.path) { journal = try JSONDecoder().decode(Journal.self, from: Data(contentsOf: file)) }
+            #if RELAY_HEADLESS_TEST
             for i in journal.deliveries.indices where journal.deliveries[i].state == "sending" {
                 journal.deliveries[i].state = journal.deliveries[i].idempotent == true ? "pending" : "uncertain"
             }
+            #endif
             if let current = journal.draft?.current {
                 let url = recordings.appendingPathComponent(current)
                 if let file = try? AVAudioFile(forReading: url), file.length > 0 {
@@ -486,6 +519,9 @@ final class WatchVoiceSession {
 
     // Negotiate persistent server deduplication before enabling ambiguous POST retries.
     func flushDeliveries() {
+        #if !RELAY_HEADLESS_TEST
+        guard !restoringUploads else { return }
+        #endif
         guard storageReady, !uploading, let delivery = nextDelivery else { return }
         guard delivery.endpoint == WearableService.shared.gatewayBaseURL else {
             lastError = "待发录音属于原网关，请切回原网关后发送"; return
@@ -521,10 +557,10 @@ final class WatchVoiceSession {
                 let status = (response as? HTTPURLResponse)?.statusCode ?? -1
                 let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
                 let supported = error == nil && status == 200 && json?["idempotentUploads"] as? Bool == true && json?["version"] as? Int == 1
-                if supported { self.upload(delivery, cookie: cookie, idempotent: true) }
-                else if error == nil, [404, 501].contains(status), delivery.idempotent != true {
-                    self.upload(delivery, cookie: cookie, idempotent: false)
-                } else { self.finishUploadExecution(); self.lastError = "录音已保存；网关补传能力尚未确认" }
+                if supported, delivery.recoverLegacyUpload != true || json?["legacyReconciliation"] as? Bool == true {
+                    self.upload(delivery, cookie: cookie, idempotent: true)
+                }
+                else { self.finishUploadExecution(); self.lastError = "录音已保存；网关补传能力尚未确认" }
             }
         }.resume()
     }
@@ -539,53 +575,76 @@ final class WatchVoiceSession {
             for (key, value) in delivery.destination { payload[key] = value }
             if let id = journal.conversations[delivery.session] { payload["conversationId"] = id }
             if idempotent { payload["logicalSessionId"] = delivery.session }
+            if delivery.recoverLegacyUpload == true { payload["recoverLegacyUpload"] = true }
             let body = try JSONSerialization.data(withJSONObject: payload)
             journal.deliveries[index].state = "sending"
             journal.deliveries[index].idempotent = idempotent
             try save()
-            var request = URLRequest(url: url); request.httpMethod = "POST"; request.httpBody = body; request.timeoutInterval = 30
+            var request = URLRequest(url: url); request.httpMethod = "POST"; request.timeoutInterval = 120
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.setValue(cookie, forHTTPHeaderField: "Cookie"); request.setValue(delivery.endpoint, forHTTPHeaderField: "Origin")
             if idempotent { request.setValue(delivery.id, forHTTPHeaderField: "Idempotency-Key") }
+            log("上传排队 requestId=\(delivery.id) audioBytes=\(audio.count) bodyBytes=\(body.count) idempotent=\(idempotent)")
+            #if RELAY_HEADLESS_TEST
+            request.httpBody = body
             URLSession.shared.dataTask(with: request) { data, response, error in
-                DispatchQueue.main.async {
-                    self.finishUploadExecution()
-                    guard let index = self.journal.deliveries.firstIndex(where: { $0.id == delivery.id }) else { return }
-                    let status = (response as? HTTPURLResponse)?.statusCode ?? -1
-                    let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
-                    let receiptMatches = !idempotent || (json?["idempotentUpload"] as? Bool == true && json?["requestId"] as? String == delivery.id && json?["messageId"] as? String == delivery.id)
-                    if error == nil, (200...299).contains(status), receiptMatches, json?["ok"] as? Bool == true,
-                       let conversation = json?["conversationId"] as? String, !conversation.isEmpty,
-                       let message = json?["messageId"] as? String, !message.isEmpty {
-                        self.journal.conversations[delivery.session] = conversation
-                        self.journal.deliveries.remove(at: index)
-                        self.retryAttempt = 0
-                        self.lastError = nil
-                        self.log("服务器已接收 messageId=\(message) conversationId=\(conversation)")
-                    } else if status == 409, json?["error"] as? String == "host_project_offline", let conversation = json?["conversationId"] as? String {
-                        self.journal.conversations[delivery.session] = conversation
-                        self.journal.deliveries[index].state = "pending"
-                        self.lastError = "录音已保存；Agent 暂时离线"
-                    } else if [400, 410, 413, 415, 422].contains(status) {
-                        self.journal.deliveries[index].state = "needsReview"
-                        self.lastError = "服务器拒绝上传 HTTP \(status)，录音文件已保留，需检查文件或原对话"
-                    } else if [401, 403].contains(status) {
-                        self.journal.deliveries[index].state = "pending"
-                        self.lastError = "录音已保存；请重新登录，恢复后自动补发"
-                    } else if idempotent, !["voice_result_uncertain", "voice_idempotency_conflict", "voice_session_deleted"].contains(json?["error"] as? String ?? ""),
-                              !(status == 200 && !receiptMatches) {
-                        self.journal.deliveries[index].state = "pending"
-                        self.lastError = "录音已保存，等待网关恢复后以原消息编号补传"
-                    } else {
-                        self.journal.deliveries[index].state = "uncertain"
-                        self.lastError = "上传结果未确认，文件已保留；暂停自动重发以避免重复消息"
-                        self.log(self.lastError!)
-                    }
-                    do { try self.save() } catch { self.storageReady = false; self.log("保存发送结果失败：\(error)") }
-                    if self.nextDelivery?.id != delivery.id { self.flushDeliveries() }
-                }
+                DispatchQueue.main.async { self.completeUpload(delivery.id, data: data, response: response, error: error) }
             }.resume()
-        } catch { finishUploadExecution(); storageReady = false; lastError = error.localizedDescription; log("发送准备失败，文件保留：\(error)") }
+            #else
+            try WatchVoiceUploadTransport.shared.enqueue(request, body: body, id: delivery.id)
+            // The system transfer owns the file now; no foreground execution lease is needed.
+            if uploadTask != .invalid { UIApplication.shared.endBackgroundTask(uploadTask); uploadTask = .invalid }
+            #endif
+        } catch {
+            if let index = journal.deliveries.firstIndex(where: { $0.id == delivery.id }) {
+                journal.deliveries[index].state = "pending"
+            }
+            do { try save() } catch { storageReady = false }
+            finishUploadExecution(); lastError = error.localizedDescription; log("发送准备失败，文件保留：\(error)")
+        }
+    }
+    private func completeUpload(_ id: String, data: Data?, response: URLResponse?, error: Error?) {
+        #if !RELAY_HEADLESS_TEST
+        if restoringUploads { completedDuringRestore.insert(id) }
+        #endif
+        finishUploadExecution()
+        guard let index = journal.deliveries.firstIndex(where: { $0.id == id }) else { return }
+        let delivery = journal.deliveries[index]
+        let idempotent = delivery.idempotent == true
+        let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+        let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+        let network = error.map { "\(($0 as NSError).domain):\(($0 as NSError).code)" } ?? "none"
+        log("上传完成 requestId=\(id) HTTP=\(status) network=\(network) server=\(json?["error"] as? String ?? "none")")
+        let receiptMatches = !idempotent || (json?["idempotentUpload"] as? Bool == true && json?["requestId"] as? String == delivery.id && (json?["messageId"] as? String == delivery.id || (delivery.recoverLegacyUpload == true && json?["recoveredLegacyUpload"] as? Bool == true)))
+        if error == nil, (200...299).contains(status), receiptMatches, json?["ok"] as? Bool == true,
+           let conversation = json?["conversationId"] as? String, !conversation.isEmpty,
+           let message = json?["messageId"] as? String, !message.isEmpty {
+            journal.conversations[delivery.session] = conversation
+            journal.deliveries.remove(at: index)
+            retryAttempt = 0
+            lastError = nil
+            log("服务器已接收 messageId=\(message) conversationId=\(conversation)")
+        } else if status == 409, json?["error"] as? String == "host_project_offline", let conversation = json?["conversationId"] as? String {
+            journal.conversations[delivery.session] = conversation
+            journal.deliveries[index].state = "pending"
+            lastError = "录音已保存；Agent 暂时离线"
+        } else if [400, 410, 413, 415, 422].contains(status) {
+            journal.deliveries[index].state = "needsReview"
+            lastError = "服务器拒绝上传 HTTP \(status)，录音文件已保留，需检查文件或原对话"
+        } else if [401, 403].contains(status) {
+            journal.deliveries[index].state = "pending"
+            lastError = "录音已保存；请重新登录，恢复后自动补发"
+        } else if idempotent, !["voice_result_uncertain", "voice_idempotency_conflict", "voice_session_deleted"].contains(json?["error"] as? String ?? ""),
+                  !(status == 200 && !receiptMatches) {
+            journal.deliveries[index].state = "pending"
+            lastError = "录音已保存，等待网关恢复后以原消息编号补传"
+        } else {
+            journal.deliveries[index].state = "uncertain"
+            lastError = "上传结果未确认，文件已保留；暂停自动重发以避免重复消息"
+            log(lastError!)
+        }
+        do { try save() } catch { storageReady = false; log("保存发送结果失败：\(error)") }
+        if nextDelivery?.id != delivery.id { flushDeliveries() }
     }
     private enum WatchFailure: Error { case storage, audio }
 
@@ -604,7 +663,16 @@ final class WatchVoiceSession {
         }
         return items
     }
-    func retryPendingDeliveries() { retryAttempt = 0; flushDeliveries() }
+    func retryPendingDeliveries(_ id: String? = nil) {
+        // Explicit retry also repairs pre-idempotency deliveries, after the gateway
+        // reconciles their unique filename and bytes against existing messages.
+        for i in journal.deliveries.indices where journal.deliveries[i].state == "uncertain" && (id == nil || journal.deliveries[i].id == id) {
+            if journal.deliveries[i].idempotent != true { journal.deliveries[i].recoverLegacyUpload = true }
+            journal.deliveries[i].state = "pending"
+        }
+        do { try save() } catch { storageReady = false; lastError = error.localizedDescription; return }
+        retryAttempt = 0; flushDeliveries()
+    }
     func verifyDeliveryReceipt(_ id: String) {
         guard let delivery = journal.deliveries.first(where: { $0.id == id }),
               let cookie = WearableService.shared.authCookie, !cookie.isEmpty,
@@ -621,7 +689,8 @@ final class WatchVoiceSession {
                 guard error == nil, (response as? HTTPURLResponse)?.statusCode == 200,
                       json?["state"] as? String == "complete", json?["requestId"] as? String == id,
                       receipt?["requestId"] as? String == id,
-                      receipt?["ok"] as? Bool == true, receipt?["messageId"] as? String == id,
+                      receipt?["ok"] as? Bool == true,
+                      (receipt?["messageId"] as? String == id || (delivery.recoverLegacyUpload == true && receipt?["recoveredLegacyUpload"] as? Bool == true)),
                       receipt?["idempotentUpload"] as? Bool == true,
                       let conversation = receipt?["conversationId"] as? String,
                       let index = self.journal.deliveries.firstIndex(where: { $0.id == id && $0.state != "sending" }) else {
@@ -636,3 +705,63 @@ final class WatchVoiceSession {
         }.resume()
     }
 }
+
+
+#if !RELAY_HEADLESS_TEST
+// Background URLSession survives ordinary suspension and system termination.
+// Force quitting can cancel system tasks; the journal resumes with the same ID
+// when iOS next launches the app. Original audio is never removed here.
+@available(iOS 17.4, *)
+final class WatchVoiceUploadTransport: NSObject, URLSessionDataDelegate {
+    static let shared = WatchVoiceUploadTransport()
+    static let identifier = "com.agentrelay.watch-voice-upload.v1"
+    var completed: ((String, Data?, URLResponse?, Error?) -> Void)?
+    var backgroundEventsFinished: (() -> Void)?
+    private var responses: [Int: Data] = [:]
+    private lazy var session: URLSession = {
+        let configuration = URLSessionConfiguration.background(withIdentifier: Self.identifier)
+        configuration.isDiscretionary = false
+        configuration.sessionSendsLaunchEvents = true
+        configuration.waitsForConnectivity = true
+        configuration.timeoutIntervalForRequest = 120
+        configuration.timeoutIntervalForResource = 24 * 60 * 60
+        return URLSession(configuration: configuration, delegate: self, delegateQueue: .main)
+    }()
+    private var directory: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("WatchVoice/Uploads", isDirectory: true)
+    }
+    func restore(_ completion: @escaping (Set<String>) -> Void) {
+        session.getAllTasks { tasks in
+            DispatchQueue.main.async { completion(Set(tasks.compactMap { $0.taskDescription })) }
+        }
+    }
+    func enqueue(_ request: URLRequest, body: Data, id: String) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
+            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        let file = directory.appendingPathComponent(id + ".json")
+        try body.write(to: file, options: .atomic)
+        try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: file.path)
+        let task = session.uploadTask(with: request, fromFile: file)
+        task.taskDescription = id
+        task.resume()
+    }
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        // Receipts are small; never retain an unbounded HTML/error response.
+        var response = responses[dataTask.taskIdentifier] ?? Data()
+        if response.count + data.count <= 128 * 1024 { response.append(data) }
+        responses[dataTask.taskIdentifier] = response
+    }
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        let data = responses.removeValue(forKey: task.taskIdentifier)
+        guard let id = task.taskDescription, UUID(uuidString: id) != nil else { return }
+        completed?(id, data, task.response, error)
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent(id + ".json"))
+    }
+    func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
+        let finish = backgroundEventsFinished
+        backgroundEventsFinished = nil
+        finish?()
+    }
+}
+#endif

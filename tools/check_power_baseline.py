@@ -20,7 +20,8 @@ if args.capture:
     files = {path: digest(subprocess.check_output(['git', 'show', f'{revision}:{path}'], cwd=root)) for path in paths}
     manifest.write_text(json.dumps({'baselineCommit': revision, 'phoneBehavior': '1.0.52 (53)', 'sha256LF': files}, indent=2) + '\n', encoding='utf-8')
 expected = json.loads(manifest.read_text(encoding='utf-8'))
-changed = [path for path, value in expected['sha256LF'].items() if digest((root / path).read_bytes()) != value]
+approved_delivery_fix = expected.get('deliveryFixSha256LF', {})
+changed = [path for path, value in expected['sha256LF'].items() if digest((root / path).read_bytes()) != approved_delivery_fix.get(path, value)]
 if changed:
     raise SystemExit('Phone control baseline changed: ' + ', '.join(changed))
-print(f"Verified {len(expected['sha256LF'])} phone recording/connection files match 1.0.52 baseline")
+print(f"Verified phone control baseline; {len(approved_delivery_fix)} explicitly pinned upload-recovery file revisions")

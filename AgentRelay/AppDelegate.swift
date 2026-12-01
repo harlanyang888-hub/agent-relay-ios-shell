@@ -40,6 +40,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         DeviceDiagnostics.shared.log("App entered background category=\(AVAudioSession.sharedInstance().category.rawValue) recording=\(WearableService.shared.isRecording)")
     }
 
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
+        if #available(iOS 17.4, *), identifier == WatchVoiceUploadTransport.identifier {
+            _ = WatchVoiceSession.shared
+            WatchVoiceUploadTransport.shared.backgroundEventsFinished = completionHandler
+        } else { completionHandler() }
+    }
+
     func applicationDidBecomeActive(_ application: UIApplication) {
         DeviceDiagnostics.shared.log("App became active category=\(AVAudioSession.sharedInstance().category.rawValue)")
         performPendingRecordingAction()
